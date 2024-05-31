@@ -62,3 +62,17 @@ img.top-image {
    background-color: #cccccc;
    padding: 10px;
  }
+
+ .footer {
+   display: flex;
+   flex-direction: column;
+   background-color: #000000;
+ }
+
+ .footer a {
+   margin: 5px 0;
+   color: white;
+ }
+ .footer h2 {
+   color: white;
+ }

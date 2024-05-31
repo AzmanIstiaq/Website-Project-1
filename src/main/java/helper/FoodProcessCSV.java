@@ -1,7 +1,11 @@
 package helper;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileReader;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Scanner;
 import java.sql.Connection;
@@ -37,6 +41,7 @@ public class FoodProcessCSV {
    private static final String DATABASE = "jdbc:sqlite:database/foodloss.db";
    private static final String FOOD_CSV_FILE = "database/FoodLoss.csv";
    private static final String CPC_CSV_FILE = "database/CPC.csv";
+   private static final String PERSONAS_CSV_FILE = "database/PERSONAS.csv";
    private static final int RECORD_PERCENT = 27411/100;
    private static final int START_YEAR = 1966;
    private static final int END_YEAR = 2025;
@@ -50,32 +55,32 @@ public class FoodProcessCSV {
       // ****WARNING**** do not run this again accidentily as it will remove data
       // ****WARNING**** 
       dropTablesAndRecreateTables();
-
+      loadPersonas();
 
       // Load up the Date table
       // This only needs to be done once
       // Comment this out after runnning it the first time
-      loadYears();
+      // loadYears();
 
 
       // loads all the 'Class' level codes into class table
       // note it does not load any sub class OR sub sub classes (or divisions, sections, groups)
       // need to update this to handle this (based on your design)
       // Comment this out after runnning it the first time
-       loadCpcClass();
+      //  loadCpcClass();
 
 
       // Load up the Country table
       // This only needs to be done once
       // Comment this out after runnning it the first time
       // Create a copy of this and update to load data into your other tables
-       loadCountries();
+      //  loadCountries();
 
 
       // read foodloss csv and check for matching country code and class codes in created tables
       // verifies the loaded data
       // you can also copy this to insert records after a lookup into your other tables
-      checkCountryAndClassCodesMatch();
+      // checkCountryAndClassCodesMatch();
 
       return;
    }
@@ -109,43 +114,10 @@ public class FoodProcessCSV {
 
          // Create Insert Statement
          String query = null;
-         query = "PRAGMA foreign_keys = OFF";
-         System.out.println("Executing: \n" + query);
-         statement.execute(query);
-         query = "DROP TABLE IF EXISTS Country";
-         System.out.println("Executing: \n" + query);
-         statement.execute(query);
-         query = "DROP TABLE IF EXISTS Date";
-         System.out.println("Executing: \n" + query);
-         statement.execute(query);
-         query = "DROP TABLE IF EXISTS Class";
-         System.out.println("Executing: \n" + query);
-         statement.execute(query);
-         query = "PRAGMA foreign_keys = ON";
-         System.out.println("Executing: \n" + query);
-         statement.execute(query);
-
-         query =  "CREATE TABLE Country ( " + "\n" +
-                  "     m49Code            TEXT NOT NULL," + "\n" +
-                  "     countryName        TEXT NOT NULL," + "\n" +
-                  "     PRIMARY KEY (m49Code)" + "\n" +
-                  ")";
-                      
-         System.out.println("Executing: \n" + query);
-         statement.execute(query);
-
-         query =  "CREATE TABLE Date (" + "\n" +
-                  "      year              INTEGER NOT NULL," + "\n" +
-                  "      PRIMARY KEY (year)" + "\n" +
-                  ")";
-         System.out.println("Executing: \n" + query);
-         statement.execute(query);
-
-         query =  "CREATE TABLE Class (" + "\n" +
-                  "      classNo           TEXT NOT NULL," + "\n" +
-                  "      className         TEXT NOT NULL," + "\n" +
-                  "      PRIMARY KEY (classNo)" + "\n" +
-                  ")";
+         query = "CREATE TABLE IF NOT EXISTS Personas (" +
+         "name TEXT PRIMARY KEY," +
+         "image BLOB" +
+         ")";
          System.out.println("Executing: \n" + query);
          statement.execute(query);
          System.out.println("\ndropped and recreated tables\npress enter to continue");
@@ -235,9 +207,11 @@ public class FoodProcessCSV {
                System.out.println(statement.toString());
                statement.executeUpdate();
             }
+            
          }
          System.out.println("\ninserted all class level cpc code\npress enter to continue");
          System.in.read();
+         
 
       } catch (Exception e) {
          e.printStackTrace();
@@ -326,6 +300,81 @@ public class FoodProcessCSV {
          }
       }
    }
+
+   public static void loadPersonas() {
+      // JDBC Database Object
+      Connection connection = null;
+      PreparedStatement statement = null;
+      BufferedReader reader = null;
+      String line;
+
+      // We need some error handling.
+      try {
+          // Open the CSV file to process, one line at a time
+          // CHANGE THIS to process a different file
+          reader = new BufferedReader(new FileReader(PERSONAS_CSV_FILE));
+
+          // Read the first line of "headings"
+          String header = reader.readLine();
+            System.out.println("Heading row\n" + header + "\n");
+
+           
+            connection = DriverManager.getConnection(DATABASE);
+
+            
+            while ((line = reader.readLine()) != null) {
+               
+                String[] splitline = line.split(",(?=([^\"]*\"[^\"]*\")*[^\"]*$)", -1);
+
+                
+                String name = splitline[0];
+                String imagePath = splitline[1];
+
+                
+                byte[] imageBytes = getImageBytes(imagePath);
+
+                
+                String query = "INSERT INTO Personas (name, image) VALUES (?, ?)";
+                statement = connection.prepareStatement(query);
+                statement.setString(1, name);
+                statement.setBytes(2, imageBytes);
+
+               
+                statement.executeUpdate();
+            }
+            System.out.println("\nInserted all personas\nPress enter to continue");
+            System.in.read();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (reader != null) {
+                try {
+                    reader.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    
+    public static byte[] getImageBytes(String imagePath) {
+        byte[] imageBytes = null;
+        try {
+            File imageFile = new File(imagePath);
+            FileInputStream fis = new FileInputStream(imageFile);
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            byte[] buf = new byte[1024];
+            for (int readNum; (readNum = fis.read(buf)) != -1;) {
+                bos.write(buf, 0, readNum);
+            }
+            imageBytes = bos.toByteArray();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return imageBytes;
+    }
 
 
    public static void checkCountryAndClassCodesMatch() {

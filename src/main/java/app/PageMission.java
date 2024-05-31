@@ -64,39 +64,32 @@ public class PageMission implements Handler {
         """;
 
         // Add Div for page Content
-        html = html + "<div class='content'>";
+        html = html + "<div class='mission'>";
+        html = html + "<h2> Mission Statement </h2>";
 
         // Add HTML for the page content
         html = html + """
-            <p>Mission page content</p>
+            <p>Our aim is to reduce food loss around the world as it is a major problem worldwide, affecting
+            many people. According to OzHarvest, there is enough food that is made that can nourish 
+            the entire world. Where one third of all food that is made is wasted. This is why we want to educate
+            users on our website about this issue. Our website provides data of all ranges about the issue
+            of food loss and will make people know how exactly food loss is happening. We aim to inspire our
+            users to tak action against this issue by becoming more informed about the problem, itself.</p>
             """;
 
-        // This example uses JDBC to lookup the countries
-        JDBCConnection jdbc = new JDBCConnection();
-
-        // Next we will ask this *class* for the Countries
-        ArrayList<Country> countries = jdbc.getAllCountries();
-
-        // Add HTML for the countries list
-        html = html + "<h1>All Countries in the foodloss database (using JDBC Connection)</h1>" + "<ul>";
-
-        // Finally we can print out all of the Countries
-        for (Country country : countries) {
-            html = html + "<li>" + country.getM49Code()
-                        + " - " + country.getName() + "</li>";
-        }
-
-        // Finish the List HTML
-        html = html + "</ul>";
-
-
+              
         // Close Content div
         html = html + "</div>";
 
         // Footer
         html = html + """
             <div class='footer'>
-                <p>COSC2803 - Studio Project Starter Code (Apr24)</p>
+                <h2>Links to other pages</h2>
+                <a href ='/'>Homepage</a>
+                <a href='page2A.html'>Sub Task 2.A</a>
+                <a href='page2B.html'>Sub Task 2.B</a>
+                <a href='page3A.html'>Sub Task 3.A</a>
+                <a href='page3B.html'>Sub Task 3.B</a>
             </div>
         """;
 
