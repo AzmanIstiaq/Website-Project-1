@@ -65,14 +65,76 @@ public class PageST2B implements Handler {
 
         // Add Div for page Content
         html = html + "<div class='content'>";
+        html = html + "<h2>Comparison by Year</h2>";
+        html = html + "<form action='/page2B.html' method='post'>";
+
+
 
         // Add HTML for the page content
-        html = html + """
-            <p>Subtask 2.B page content</p>
-            """;
+        html = html + "   <div class='form-group'>";
+        html = html + "      <label for='startyear_drop'>Select the start year:</label>";
+        html = html + "      <select id='startyear_drop' name='startyear_drop'>";
+        int size = getYear().size();
+        
+        for (int i = 0; i < size; ++i) {
+            html = html + " <option>" + getYear().get(i) + "</option>";
+        }
+        html = html + "      </select>";
+        html = html + "   </div>";
+
+        html = html + "   <div class='form-group1'>";
+        html = html + "      <label for='endyear_drop'>Select the end year:</label>";
+        html = html + "      <select id='endyear_drop' name='endyear_drop'>";
+        
+        for (int i = 0; i < size; ++i) {
+            html = html + " <option>" + getYear().get(i) + "</option>";
+        }
+        html = html + "      </select>"; 
+
+        html = html + "   <div class='form-group2'>";
+        html = html + "      <label for='foodgroup_drop'>Select your Food Group:</label>";
+        html = html + "      <select id='foodgroup_drop' name='foodgroup_drop' multiple>";
+        int size1 = getFoodGroup().size();
+        
+        for (int i = 0; i < size1; ++i) {
+            html = html + " <option>" + getFoodGroup().get(i) + "</option>";
+        }
+        html = html + "      </select>"; 
+
+        html = html + "   <button type='submit' class='btn btn-primary'>Submit</button>";
+
+        html = html + "</form>";
 
         // Close Content div
         html = html + "</div>";
+        
+        html = html + "   <div class='form-group4'>";
+        html = html + "      <label for='activity_drop'>Activity:</label>";
+        html = html + "      <select id='activity_drop' name='activity_drop'>";
+        int size2 = getActivity().size();
+        
+        for (int i = 0; i < size2; ++i) {
+            html = html + " <option>" + getActivity().get(i) + "</option>";
+        }
+        html = html + "      </select>";
+        html = html + "   </div>";
+
+        html = html + "   <div class='form-group1'>";
+        html = html + "      <label for='supplystage_drop'>Supply stage:</label>";
+        html = html + "      <select id='supplystage_drop' name='supplystage_drop'>";
+        
+        for (int i = 0; i < size; ++i) {
+            html = html + " <option>" + getYear().get(i) + "</option>";
+        }
+        html = html + "      </select>"; 
+
+        html = html + "   <button type='submit' class='btn btn-primary'>Submit</button>";
+
+        html = html + "</form>";
+
+        // Close Content div
+        html = html + "</div>";
+
 
         // Footer
         html = html + """
@@ -90,4 +152,200 @@ public class PageST2B implements Handler {
         context.html(html);
     }
 
+
+    public ArrayList<Integer> getYear() {
+        ArrayList<Integer> years = new ArrayList<Integer>();
+
+        // Setup the variable for the JDBC connection
+        Connection connection = null;
+
+        try {
+            // Connect to JDBC data base
+            connection = DriverManager.getConnection(JDBCConnection.DATABASE);
+
+            // Prepare a new SQL Query & Set a timeout
+            Statement statement = connection.createStatement();
+            statement.setQueryTimeout(30);
+
+            // The Query
+            String query = "SELECT year FROM Date;";
+            System.out.println(query);
+
+            // Get Result
+            ResultSet results = statement.executeQuery(query);
+
+            // Process all of the results
+            while (results.next()) {
+                int year = results.getInt("year");
+
+                years.add(year);
+            }
+
+            // Close the statement because we are done with it
+            statement.close();
+        } catch (SQLException e) {
+            // If there is an error, lets just pring the error
+            System.err.println(e.getMessage());
+        } finally {
+            // Safety code to cleanup
+            try {
+                if (connection != null) {
+                    connection.close();
+                }
+            } catch (SQLException e) {
+                // connection close failed.
+                System.err.println(e.getMessage());
+            }
+        }
+
+        // Finally we return all of the movies
+        return years;
+    }
+
+    public ArrayList<String> getFoodGroup() {
+        ArrayList<String> foodGroup = new ArrayList<String>();
+
+        // Setup the variable for the JDBC connection
+        Connection connection = null;
+
+        try {
+            // Connect to JDBC data base
+            connection = DriverManager.getConnection(JDBCConnection.DATABASE);
+
+            // Prepare a new SQL Query & Set a timeout
+            Statement statement = connection.createStatement();
+            statement.setQueryTimeout(30);
+
+            // The Query
+            String query = "SELECT commodityName FROM COMMODITY WHERE cpcCode IN (11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 29, 32, 211, 212, 213, 214, 215, 216, 217, 218, 219, 221, 222, 223, 231, 232, 233, 234, 235, 236, 237, 239, 241, 242, 243, 244, 250, 261);";
+            System.out.println(query);
+
+            // Get Result
+            ResultSet results = statement.executeQuery(query);
+
+            // Process all of the results
+            while (results.next()) {
+                String group = results.getString("commodityName");
+
+                foodGroup.add(group);
+            }
+
+            // Close the statement because we are done with it
+            statement.close();
+        } catch (SQLException e) {
+            // If there is an error, lets just pring the error
+            System.err.println(e.getMessage());
+        } finally {
+            // Safety code to cleanup
+            try {
+                if (connection != null) {
+                    connection.close();
+                }
+            } catch (SQLException e) {
+                // connection close failed.
+                System.err.println(e.getMessage());
+            }
+        }
+
+        // Finally we return all of the movies
+        return foodGroup;
+    }
+
+    public ArrayList<String> getActivity() {
+        ArrayList<String> activity = new ArrayList<String>();
+
+        // Setup the variable for the JDBC connection
+        Connection connection = null;
+
+        try {
+            // Connect to JDBC data base
+            connection = DriverManager.getConnection(JDBCConnection.DATABASE);
+
+            // Prepare a new SQL Query & Set a timeout
+            Statement statement = connection.createStatement();
+            statement.setQueryTimeout(30);
+
+            // The Query
+            String query = "SELECT DISTINCT activityName FROM foodlossdata WHERE ACTIVITYNAME != '';";
+            System.out.println(query);
+
+            // Get Result
+            ResultSet results = statement.executeQuery(query);
+
+            // Process all of the results
+            while (results.next()) {
+                String name = results.getString("activityName");
+
+                activity.add(name);
+            }
+
+            // Close the statement because we are done with it
+            statement.close();
+        } catch (SQLException e) {
+            // If there is an error, lets just pring the error
+            System.err.println(e.getMessage());
+        } finally {
+            // Safety code to cleanup
+            try {
+                if (connection != null) {
+                    connection.close();
+                }
+            } catch (SQLException e) {
+                // connection close failed.
+                System.err.println(e.getMessage());
+            }
+        }
+
+        // Finally we return all of the movies
+        return activity;
+    }
+    
+    // public ArrayList<String> getStage() {
+    //     ArrayList<String> stage = new ArrayList<String>();
+
+    //     // Setup the variable for the JDBC connection
+    //     Connection connection = null;
+
+    //     try {
+    //         // Connect to JDBC data base
+    //         connection = DriverManager.getConnection(JDBCConnection.DATABASE);
+
+    //         // Prepare a new SQL Query & Set a timeout
+    //         Statement statement = connection.createStatement();
+    //         statement.setQueryTimeout(30);
+
+    //         // The Query
+    //         String query = "SELECT DISTINCT activityName FROM foodlossdata WHERE ACTIVITYNAME != '';";
+    //         System.out.println(query);
+
+    //         // Get Result
+    //         ResultSet results = statement.executeQuery(query);
+
+    //         // Process all of the results
+    //         while (results.next()) {
+    //             String name = results.getString("activityName");
+
+    //             activity.add(name);
+    //         }
+
+    //         // Close the statement because we are done with it
+    //         statement.close();
+    //     } catch (SQLException e) {
+    //         // If there is an error, lets just pring the error
+    //         System.err.println(e.getMessage());
+    //     } finally {
+    //         // Safety code to cleanup
+    //         try {
+    //             if (connection != null) {
+    //                 connection.close();
+    //             }
+    //         } catch (SQLException e) {
+    //             // connection close failed.
+    //             System.err.println(e.getMessage());
+    //         }
+    //     }
+
+    //     // Finally we return all of the movies
+    //     return activity;
+    // }
 }
