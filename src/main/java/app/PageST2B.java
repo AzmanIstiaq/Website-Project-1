@@ -74,10 +74,16 @@ public class PageST2B implements Handler {
         html = html + "   <div class='form-group'>";
         html = html + "      <label for='startyear_drop'>Select the start year:</label>";
         html = html + "      <select id='startyear_drop' name='startyear_drop'>";
-        int size = getYear().size();
         
-        for (int i = 0; i < size; ++i) {
-            html = html + " <option>" + getYear().get(i) + "</option>";
+        ArrayList<Integer> years = getYear();;
+        ArrayList<String> activity = getActivity();
+        ArrayList<String> cause = getCause();
+        ArrayList<String> group = getFoodGroup();
+        ArrayList<String> stage = getStage();
+
+        
+        for (int year : years) {
+            html = html + " <option>" + year + "</option>";
         }
         html = html + "      </select>";
         html = html + "   </div>";
@@ -86,51 +92,75 @@ public class PageST2B implements Handler {
         html = html + "      <label for='endyear_drop'>Select the end year:</label>";
         html = html + "      <select id='endyear_drop' name='endyear_drop'>";
         
-        for (int i = 0; i < size; ++i) {
-            html = html + " <option>" + getYear().get(i) + "</option>";
+        for (int year : years) {
+            html = html + " <option>" + year + "</option>";
         }
         html = html + "      </select>"; 
+        html = html + "   </div>";
 
         html = html + "   <div class='form-group2'>";
         html = html + "      <label for='foodgroup_drop'>Select your Food Group:</label>";
         html = html + "      <select id='foodgroup_drop' name='foodgroup_drop' multiple>";
-        int size1 = getFoodGroup().size();
-        
-        for (int i = 0; i < size1; ++i) {
-            html = html + " <option>" + getFoodGroup().get(i) + "</option>";
+                
+        for (String foodGroup1 : group) {
+            html = html + " <option>" + foodGroup1 + "</option>";
         }
-        html = html + "      </select>"; 
-
-        html = html + "   <button type='submit' class='btn btn-primary'>Submit</button>";
-
-        html = html + "</form>";
-
-        // Close Content div
+        html = html + "</select>"; 
         html = html + "</div>";
         
         html = html + "   <div class='form-group4'>";
         html = html + "      <label for='activity_drop'>Activity:</label>";
         html = html + "      <select id='activity_drop' name='activity_drop'>";
-        int size2 = getActivity().size();
+       
+
         
-        for (int i = 0; i < size2; ++i) {
-            html = html + " <option>" + getActivity().get(i) + "</option>";
+        for (String activities : activity) {
+            html = html + " <option>" + activities + "</option>";
         }
         html = html + "      </select>";
         html = html + "   </div>";
 
-        html = html + "   <div class='form-group1'>";
+        html = html + "   <div class='form-group5'>";
         html = html + "      <label for='supplystage_drop'>Supply stage:</label>";
         html = html + "      <select id='supplystage_drop' name='supplystage_drop'>";
         
-        for (int i = 0; i < size; ++i) {
-            html = html + " <option>" + getYear().get(i) + "</option>";
+        
+        for (String stages : stage) {
+            html = html + " <option>" + stages + "</option>";
         }
         html = html + "      </select>"; 
+        html = html + "   </div>";
+
+        html = html + "   <div class='form-group5'>";
+        html = html + "      <label for='causeofloss_drop'>Cause of loss:</label>";
+        html = html + "      <select id='causeofloss_drop' name='causeofloss_drop'>";
+        
+        
+
+        for (String causes : cause) {
+            html = html + " <option>" + causes + "</option>";
+        }
+        html = html + "      </select>"; 
+        html = html + "   </div>";
 
         html = html + "   <button type='submit' class='btn btn-primary'>Submit</button>";
 
         html = html + "</form>";
+
+
+        String startYear_drop = context.formParam("startyear_drop");
+        String endYear_drop = context.formParam("endyear_drop");
+        String activity_drop = context.formParam("activity_drop");
+        String causeOfLoss_drop = context.formParam("causeofloss_drop");
+        String stage_drop = context.formParam("supplystage_drop");
+        String foodGroup_drop = context.formParam("foodgroup_drop");
+        if (startYear_drop == null || endYear_drop == null || activity_drop == null ||
+        causeOfLoss_drop == null || foodGroup_drop == null || stage_drop == null ) {
+            html = html + "<h2><i>No Results to show for dropbox</i></h2>";
+        }
+        else {
+            html = html + outputData(startYear_drop, endYear_drop, activity_drop, foodGroup_drop, causeOfLoss_drop, stage_drop);
+        }
 
         // Close Content div
         html = html + "</div>";
@@ -300,52 +330,190 @@ public class PageST2B implements Handler {
         return activity;
     }
     
-    // public ArrayList<String> getStage() {
-    //     ArrayList<String> stage = new ArrayList<String>();
+    public ArrayList<String> getStage() {
+        ArrayList<String> stage = new ArrayList<String>();
 
-    //     // Setup the variable for the JDBC connection
-    //     Connection connection = null;
+        // Setup the variable for the JDBC connection
+        Connection connection = null;
 
-    //     try {
-    //         // Connect to JDBC data base
-    //         connection = DriverManager.getConnection(JDBCConnection.DATABASE);
+        try {
+            // Connect to JDBC data base
+            connection = DriverManager.getConnection(JDBCConnection.DATABASE);
 
-    //         // Prepare a new SQL Query & Set a timeout
-    //         Statement statement = connection.createStatement();
-    //         statement.setQueryTimeout(30);
+            // Prepare a new SQL Query & Set a timeout
+            Statement statement = connection.createStatement();
+            statement.setQueryTimeout(30);
 
-    //         // The Query
-    //         String query = "SELECT DISTINCT activityName FROM foodlossdata WHERE ACTIVITYNAME != '';";
-    //         System.out.println(query);
+            // The Query
+            String query = "SELECT DISTINCT stage FROM foodlossdata;";
 
-    //         // Get Result
-    //         ResultSet results = statement.executeQuery(query);
+            System.out.println(query);
 
-    //         // Process all of the results
-    //         while (results.next()) {
-    //             String name = results.getString("activityName");
+            // Get Result
+            ResultSet results = statement.executeQuery(query);
 
-    //             activity.add(name);
-    //         }
+            // Process all of the results
+            while (results.next()) {
+                String name = results.getString("stage");
 
-    //         // Close the statement because we are done with it
-    //         statement.close();
-    //     } catch (SQLException e) {
-    //         // If there is an error, lets just pring the error
-    //         System.err.println(e.getMessage());
-    //     } finally {
-    //         // Safety code to cleanup
-    //         try {
-    //             if (connection != null) {
-    //                 connection.close();
-    //             }
-    //         } catch (SQLException e) {
-    //             // connection close failed.
-    //             System.err.println(e.getMessage());
-    //         }
-    //     }
+                stage.add(name);
+            }
 
-    //     // Finally we return all of the movies
-    //     return activity;
-    // }
+            // Close the statement because we are done with it
+            statement.close();
+        } catch (SQLException e) {
+            // If there is an error, lets just pring the error
+            System.err.println(e.getMessage());
+        } finally {
+            // Safety code to cleanup
+            try {
+                if (connection != null) {
+                    connection.close();
+                }
+            } catch (SQLException e) {
+                // connection close failed.
+                System.err.println(e.getMessage());
+            }
+        }
+
+        // Finally we return all of the movies
+        return stage;
+    }
+
+    public ArrayList<String> getCause() {
+        ArrayList<String> cause = new ArrayList<String>();
+
+        // Setup the variable for the JDBC connection
+        Connection connection = null;
+
+        try {
+            // Connect to JDBC data base
+            connection = DriverManager.getConnection(JDBCConnection.DATABASE);
+
+            // Prepare a new SQL Query & Set a timeout
+            Statement statement = connection.createStatement();
+            statement.setQueryTimeout(30);
+
+            // The Query
+            String query = "SELECT DISTINCT causeOfLoss FROM foodlossdata;";
+
+            System.out.println(query);
+
+            // Get Result
+            ResultSet results = statement.executeQuery(query);
+
+            // Process all of the results
+            while (results.next()) {
+                String name = results.getString("causeOfLoss");
+
+                cause.add(name);
+            }
+
+            // Close the statement because we are done with it
+            statement.close();
+        } catch (SQLException e) {
+            // If there is an error, lets just pring the error
+            System.err.println(e.getMessage());
+        } finally {
+            // Safety code to cleanup
+            try {
+                if (connection != null) {
+                    connection.close();
+                }
+            } catch (SQLException e) {
+                // connection close failed.
+                System.err.println(e.getMessage());
+            }
+        }
+
+        // Finally we return all of the movies
+        return cause;
+    }
+
+    public String outputData (String start, String end, String activity, String foodGroup, String causeOfLoss, String stage) {
+        String html = "";
+        html = html + "<h2> Loss Percent values </h2>";
+
+        ArrayList<Integer> lossPercentageDiff = getDiff(start, end, activity, foodGroup, causeOfLoss, stage);
+
+        html = html + "<ul>";
+        for (int loss : lossPercentageDiff) {
+            html = html + "<li>" + loss + "</li>";
+        }
+        html = html + "</ul>";
+
+        
+
+
+        return html;
+    }
+
+
+    public ArrayList<Integer> getDiff(String start, String end, String activity, String foodGroup, String causeOfLoss, String stage) {
+        ArrayList<Integer> diff= new ArrayList<Integer>();
+
+        // Setup the variable for the JDBC connection
+        Connection connection = null;
+
+        try {
+            // Connect to JDBC data base
+            connection = DriverManager.getConnection(JDBCConnection.DATABASE);
+
+            // Prepare a new SQL Query & Set a timeout
+            Statement statement = connection.createStatement();
+            statement.setQueryTimeout(30);
+
+            // The Query
+            String query = "SELECT" +
+            "((ends.endaverageloss - start.startaverageloss)/start.startaverageloss * 100) AS loss" +
+            " FROM " +
+            " (SELECT DISTINCT commodityName, AVG(lossPercentage) AS startaverageloss FROM commodity AS c " +
+            " JOIN FOODLOSSDATA AS f ON c.cpcCode = f.cpcCodeFoodGroup " +
+            " WHERE YEAR = " + start +
+            " AND (activityName = '" + activity + "' ) " +
+            " AND (causeofloss = '" + causeOfLoss + "' ) " +
+            " AND (stage = '" + stage + "') " +
+            "GROUP BY commodityName) AS start " +
+            
+            "JOIN " +
+            
+            "(SELECT DISTINCT commodityName, AVG(lossPercentage) AS endaverageloss FROM commodity AS c " +
+            "JOIN FOODLOSSDATA AS f ON c.cpcCode = f.cpcCodeFoodGroup " +
+            " WHERE YEAR = " + end  +
+            " AND (activityName = '" + activity + "' ) AND (causeofloss = '" + causeOfLoss + "' ) AND " +
+            "(stage = '" + stage + "') " +
+            "GROUP BY commodityName) AS ends " +
+            "ON start.commodityName = ends.commodityName;";
+            System.out.println(query);
+
+            // Get Result
+            ResultSet results = statement.executeQuery(query);
+
+            // Process all of the results
+            while (results.next()) {
+                int lossPerc = results.getInt("loss");
+
+                diff.add(lossPerc);
+            }
+
+            // Close the statement because we are done with it
+            statement.close();
+        } catch (SQLException e) {
+            // If there is an error, lets just pring the error
+            System.err.println(e.getMessage());
+        } finally {
+            // Safety code to cleanup
+            try {
+                if (connection != null) {
+                    connection.close();
+                }
+            } catch (SQLException e) {
+                // connection close failed.
+                System.err.println(e.getMessage());
+            }
+        }
+
+        // Finally we return all of the movies
+        return diff;
+    }
 }
