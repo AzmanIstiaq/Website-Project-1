@@ -33,7 +33,9 @@ public class JDBCConnection {
      * Get all of the Countries in the database.
      * @return
      *    Returns an ArrayList of Country objects
+     * 
      */
+
     public ArrayList<Country> getAllCountries() {
         // Create the ArrayList of Country objects to return
         ArrayList<Country> countries = new ArrayList<Country>();

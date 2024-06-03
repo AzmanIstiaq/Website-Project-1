@@ -33,7 +33,11 @@ public class PageIndex implements Handler {
         String html = "<html>";
 
         // Add some Header information
-        html = html + "<head>" + 
+        html = html + "<head <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\r\n" + //
+                        "<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\r\n" + //
+                        "<link href=\"https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap\" rel=\"stylesheet\"<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\r\n" + //
+                        "<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\r\n" + //
+                        "<link href=\"https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap\" rel=\"stylesheet\">" + 
                "<title>Homepage</title>";
 
         // Add some CSS (external file)
@@ -71,21 +75,25 @@ public class PageIndex implements Handler {
 
         // Add HTML for the page content
         html = html + """
-            <p>Homepage content</p>
+            <div id='main_div'>
+                <div id='foodlosspicturediv'> <img id='foodlosspicture' src='rotten_food_picture.png'> </div>
+            </div>
             """;
 
         // Get the ArrayList of Strings of all countries
-        ArrayList<String> countryNames = getAllCountries();
+        JDBCConnection jdbc = new JDBCConnection();
+
+        ArrayList<Country> countryNames = jdbc.getAllCountries();
 
         // Add HTML for the country list
         html = html + "<h1>All Countries in the food loss database</h1>" + "<ul>";
 
         // Finally we can print out all of the countries
-        for (String name : countryNames) {
+        for (Country name : countryNames) {
             html = html + "<li>" + name + "</li>";
         }
 
-        // Finish the List HTML
+        // Finish the List HTML 
         html = html + "</ul>";
 
         // Close Content div
@@ -111,55 +119,5 @@ public class PageIndex implements Handler {
     /**
      * Get the names of the countries in the database.
      */
-    public ArrayList<String> getAllCountries() {
-        // Create the ArrayList of String objects to return
-        ArrayList<String> countries = new ArrayList<String>();
-
-        // Setup the variable for the JDBC connection
-        Connection connection = null;
-
-        try {
-            // Connect to JDBC data base
-            connection = DriverManager.getConnection(JDBCConnection.DATABASE);
-
-            // Prepare a new SQL Query & Set a timeout
-            Statement statement = connection.createStatement();
-            statement.setQueryTimeout(30);
-
-            // The Query
-            String query = "SELECT * FROM country";
-            
-            // Get Result
-            ResultSet results = statement.executeQuery(query);
-
-            // Process all of the results
-            while (results.next()) {
-                String countryName  = results.getString("countryName");
-
-                // Add the country object to the array
-                countries.add(countryName);
-            }
-
-            // Close the statement because we are done with it
-            statement.close();
-        } catch (SQLException e) {
-            // If there is an error, lets just print the error
-            System.err.println(e.getMessage());
-            //e.printStackTrace();
-        } finally {
-            // Safety code to cleanup
-            try {
-                if (connection != null) {
-                    connection.close();
-                }
-            } catch (SQLException e) {
-                // connection close failed.
-                System.err.println(e.getMessage());
-                //e.printStackTrace();
-            }
-        }
-
-        // Finally we return all of the countries
-        return countries;
-    }
+    
 }
