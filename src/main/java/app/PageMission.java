@@ -1,6 +1,7 @@
 package app;
 
 import java.util.ArrayList;
+import java.util.Base64;
 
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
@@ -90,7 +91,8 @@ public class PageMission implements Handler {
                 just need to rely on the arrow on the dropdown list to implement these features.</li>
                 </ol>
                 """;
-        ArrayList<Student> student1234 = getStudent();
+        JDBCConnection jdbc = new JDBCConnection();
+        ArrayList<Student> student1234 = jdbc.getStudent();
         html = html + "<br><p><b>Authors</b>:<br> ";
         for (Student student: student1234) {
             html = html + student.getStudentName() + ", " + student.getStudentID() + "<br>";
@@ -98,15 +100,19 @@ public class PageMission implements Handler {
         html = html + "</p>";
         html = html + "</div>";
         
-        ArrayList<Personas> personas123 = getPersonas();
+        
+
+        ArrayList<Personas> personas123 = jdbc.getPersonas();
         html = html + "<div class='personas'>";
         html = html + "<h2> Personas </h2>";         
 
+        
         for (Personas persona1234 : personas123) {
-            html = html + "<p> Name: " + persona1234.getName() + "</p>";
-            html = html + "<p> Needs of " + persona1234.getName() + ": " + persona1234.getNeeds() + "</p>";
-            html = html + "<p> Goals of " + persona1234.getName() + ": " + persona1234.getGoals() + "</p>";
-            html = html + persona1234.getImage();
+            html = html + "<p><b> Name</b>: " + persona1234.getName() + "</p>";
+            html = html + "<p><b> Needs of " + persona1234.getName() + "</b>: " + persona1234.getNeeds() + "</p>";
+            html = html + "<p><b> Goals of " + persona1234.getName() + "</b>: " + persona1234.getGoals() + "</p>";
+            String image = Base64.getEncoder().encodeToString(persona1234.getImage());
+            html = html + "<img src= 'data:image/jpef;base64," + image + "' />";
         }
         html = html + "</div>";
         html = html + "</div>";
@@ -132,113 +138,6 @@ public class PageMission implements Handler {
         context.html(html);
     }
 
-    public ArrayList<Personas> getPersonas() {
-        // Create the ArrayList of Country objects to return
-        ArrayList<Personas> persona = new ArrayList<Personas>(); 
-        // Setup the variable for the JDBC connection
-        Connection connection = null;
-
-        try {
-            // Connect to JDBC data base
-            connection = DriverManager.getConnection(JDBCConnection.DATABASE);
-
-            // Prepare a new SQL Query & Set a timeout
-            Statement statement = connection.createStatement();
-            statement.setQueryTimeout(30);
-
-            // The Query
-            String query = "SELECT pa.name, image, needs, goals FROM PERSONAATTRIBUTES AS PA JOIN PERSONAS AS p ON PA.name = p.name;";
-            
-            // Get Result
-            ResultSet results = statement.executeQuery(query);
-
-            // Process all of the results
-            while (results.next()) {
-                // Lookup the columns we need
-                String name    = results.getString("name");
-                byte[] imageBytes  = results.getBytes("image");
-                String needs = results.getString("needs");
-                String goals = results.getString("goals");
-
-                // Create a Country Object
-                Personas persona1 = new Personas(name, imageBytes, needs, goals);
-
-                // Add the Country object to the array
-                persona.add(persona1);
-            }
-
-            // Close the statement because we are done with it
-            statement.close();
-        } catch (SQLException e) {
-            // If there is an error, lets just pring the error
-            System.err.println(e.getMessage());
-        } finally {
-            // Safety code to cleanup
-            try {
-                if (connection != null) {
-                    connection.close();
-                }
-            } catch (SQLException e) {
-                // connection close failed.
-                System.err.println(e.getMessage());
-            }
-        }
-
-        // Finally we return all of the countries
-        return persona;
-    }
-    public ArrayList<Student> getStudent() {
-        // Create the ArrayList of Country objects to return
-        ArrayList<Student> student = new ArrayList<Student>(); 
-        // Setup the variable for the JDBC connection
-        Connection connection = null;
-
-        try {
-            // Connect to JDBC data base
-            connection = DriverManager.getConnection(JDBCConnection.DATABASE);
-
-            // Prepare a new SQL Query & Set a timeout
-            Statement statement = connection.createStatement();
-            statement.setQueryTimeout(30);
-
-            // The Query
-            String query = "SELECT studentNumber, name FROM STUDENT;";
-            
-            // Get Result
-            ResultSet results = statement.executeQuery(query);
-
-            // Process all of the results
-            while (results.next()) {
-                // Lookup the columns we need
-                String name = results.getString("name");
-                String id = results.getString("studentNumber");
-                
-                // Create a Country Object
-                Student student123 = new Student(name, id);
-
-                // Add the Country object to the array
-                student.add(student123);
-            }
-
-            // Close the statement because we are done with it
-            statement.close();
-        } catch (SQLException e) {
-            // If there is an error, lets just pring the error
-            System.err.println(e.getMessage());
-        } finally {
-            // Safety code to cleanup
-            try {
-                if (connection != null) {
-                    connection.close();
-                }
-            } catch (SQLException e) {
-                // connection close failed.
-                System.err.println(e.getMessage());
-            }
-        }
-
-        // Finally we return all of the countries
-        return student;
-    }
+    
 
 }

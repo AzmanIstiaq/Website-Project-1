@@ -347,7 +347,170 @@ public class JDBCConnection {
         return foodGroup;
     }
 
+    public ArrayList<String> getCause() {
+        ArrayList<String> cause = new ArrayList<String>();
 
+        // Setup the variable for the JDBC connection
+        Connection connection = null;
+
+        try {
+            // Connect to JDBC data base
+            connection = DriverManager.getConnection(JDBCConnection.DATABASE);
+
+            // Prepare a new SQL Query & Set a timeout
+            Statement statement = connection.createStatement();
+            statement.setQueryTimeout(30);
+
+            // The Query
+            String query = "SELECT DISTINCT causeOfLoss FROM foodlossdata;";
+
+            System.out.println(query);
+
+            // Get Result
+            ResultSet results = statement.executeQuery(query);
+
+            // Process all of the results
+            while (results.next()) {
+                String name = results.getString("causeOfLoss");
+
+                cause.add(name);
+            }
+
+            // Close the statement because we are done with it
+            statement.close();
+        } catch (SQLException e) {
+            // If there is an error, lets just pring the error
+            System.err.println(e.getMessage());
+        } finally {
+            // Safety code to cleanup
+            try {
+                if (connection != null) {
+                    connection.close();
+                }
+            } catch (SQLException e) {
+                // connection close failed.
+                System.err.println(e.getMessage());
+            }
+        }
+        return cause;
+    }
+
+    public ArrayList<Integer> getDiff(String start, String end, String activity, String foodGroup, String causeOfLoss, String stage) {
+        ArrayList<Integer> diff= new ArrayList<Integer>();
+
+        // Setup the variable for the JDBC connection
+        Connection connection = null;
+
+        try {
+            // Connect to JDBC data base
+            connection = DriverManager.getConnection(JDBCConnection.DATABASE);
+
+            // Prepare a new SQL Query & Set a timeout
+            Statement statement = connection.createStatement();
+            statement.setQueryTimeout(30);
+
+            // The Query
+            String query = "SELECT" +
+            "((ends.endaverageloss - start.startaverageloss)/start.startaverageloss * 100) AS loss" +
+            " FROM " +
+            " (SELECT DISTINCT commodityName, AVG(lossPercentage) AS startaverageloss FROM commodity AS c " +
+            " JOIN FOODLOSSDATA AS f ON c.cpcCode = f.cpcCodeFoodGroup " +
+            " WHERE YEAR = " + start +
+            " AND (activityName = '" + activity + "' ) " +
+            " AND (causeofloss = '" + causeOfLoss + "' ) " +
+            " AND (stage = '" + stage + "') " +
+            "GROUP BY commodityName) AS start " +
+            
+            "JOIN " +
+            
+            "(SELECT DISTINCT commodityName, AVG(lossPercentage) AS endaverageloss FROM commodity AS c " +
+            "JOIN FOODLOSSDATA AS f ON c.cpcCode = f.cpcCodeFoodGroup " +
+            " WHERE YEAR = " + end  +
+            " AND (activityName = '" + activity + "' ) AND (causeofloss = '" + causeOfLoss + "' ) AND " +
+            "(stage = '" + stage + "') " +
+            "GROUP BY commodityName) AS ends " +
+            "ON start.commodityName = ends.commodityName;";
+            System.out.println(query);
+
+            // Get Result
+            ResultSet results = statement.executeQuery(query);
+
+            // Process all of the results
+            while (results.next()) {
+                int lossPerc = results.getInt("loss");
+
+                diff.add(lossPerc);
+            }
+
+            // Close the statement because we are done with it
+            statement.close();
+        } catch (SQLException e) {
+            // If there is an error, lets just pring the error
+            System.err.println(e.getMessage());
+        } finally {
+            // Safety code to cleanup
+            try {
+                if (connection != null) {
+                    connection.close();
+                }
+            } catch (SQLException e) {
+                // connection close failed.
+                System.err.println(e.getMessage());
+            }
+        }
+
+        // Finally we return all of the movies
+        return diff;
+    }
+
+    public ArrayList<Integer> getYear() {
+        ArrayList<Integer> years = new ArrayList<Integer>();
+
+        // Setup the variable for the JDBC connection
+        Connection connection = null;
+
+        try {
+            // Connect to JDBC data base
+            connection = DriverManager.getConnection(JDBCConnection.DATABASE);
+
+            // Prepare a new SQL Query & Set a timeout
+            Statement statement = connection.createStatement();
+            statement.setQueryTimeout(30);
+
+            // The Query
+            String query = "SELECT year FROM Date;";
+            System.out.println(query);
+
+            // Get Result
+            ResultSet results = statement.executeQuery(query);
+
+            // Process all of the results
+            while (results.next()) {
+                int year = results.getInt("year");
+
+                years.add(year);
+            }
+
+            // Close the statement because we are done with it
+            statement.close();
+        } catch (SQLException e) {
+            // If there is an error, lets just pring the error
+            System.err.println(e.getMessage());
+        } finally {
+            // Safety code to cleanup
+            try {
+                if (connection != null) {
+                    connection.close();
+                }
+            } catch (SQLException e) {
+                // connection close failed.
+                System.err.println(e.getMessage());
+            }
+        }
+
+        // Finally we return all of the movies
+        return years;
+    }
 
     // TODO: Add your required methods here
 }

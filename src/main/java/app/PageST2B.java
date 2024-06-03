@@ -75,11 +75,12 @@ public class PageST2B implements Handler {
         html = html + "      <label for='startyear_drop'>Select the start year:</label>";
         html = html + "      <select id='startyear_drop' name='startyear_drop'>";
         
-        ArrayList<Integer> years = getYear();;
-        ArrayList<String> activity = getActivity();
-        ArrayList<String> cause = getCause();
-        ArrayList<String> group = getFoodGroup();
-        ArrayList<String> stage = getStage();
+        JDBCConnection jdbc = new JDBCConnection();
+        ArrayList<Integer> years = jdbc.getYear();;
+        ArrayList<String> activity = jdbc.getActivity();
+        ArrayList<String> cause = jdbc.getCause();
+        ArrayList<String> group = jdbc.getFoodGroup();
+        ArrayList<String> stage = jdbc.getStage();
 
         
         for (int year : years) {
@@ -88,7 +89,7 @@ public class PageST2B implements Handler {
         html = html + "      </select>";
         html = html + "   </div>";
 
-        html = html + "   <div class='form-group1'>";
+        html = html + "   <div class='form-group'>";
         html = html + "      <label for='endyear_drop'>Select the end year:</label>";
         html = html + "      <select id='endyear_drop' name='endyear_drop'>";
         
@@ -98,7 +99,7 @@ public class PageST2B implements Handler {
         html = html + "      </select>"; 
         html = html + "   </div>";
 
-        html = html + "   <div class='form-group2'>";
+        html = html + "   <div class='form-group'>";
         html = html + "      <label for='foodgroup_drop'>Select your Food Group:</label>";
         html = html + "      <select id='foodgroup_drop' name='foodgroup_drop' multiple>";
                 
@@ -108,39 +109,39 @@ public class PageST2B implements Handler {
         html = html + "</select>"; 
         html = html + "</div>";
         
-        html = html + "   <div class='form-group4'>";
-        html = html + "      <label for='activity_drop'>Activity:</label>";
-        html = html + "      <select id='activity_drop' name='activity_drop'>";
+        // html = html + "   <div class='form-group'>";
+        // html = html + "      <label for='activity_drop'>Activity:</label>";
+        // html = html + "      <select id='activity_drop' name='activity_drop' multiple>";
        
 
         
-        for (String activities : activity) {
-            html = html + " <option>" + activities + "</option>";
-        }
-        html = html + "      </select>";
-        html = html + "   </div>";
+        // for (String activities : activity) {
+        //     html = html + " <option>" + activities + "</option>";
+        // }
+        // html = html + "      </select>";
+        // html = html + "   </div>";
 
-        html = html + "   <div class='form-group5'>";
-        html = html + "      <label for='supplystage_drop'>Supply stage:</label>";
-        html = html + "      <select id='supplystage_drop' name='supplystage_drop'>";
+        // html = html + "   <div class='form-group'>";
+        // html = html + "      <label for='supplystage_drop'>Supply stage:</label>";
+        // html = html + "      <select id='supplystage_drop' name='supplystage_drop' multiple>";
         
         
-        for (String stages : stage) {
-            html = html + " <option>" + stages + "</option>";
-        }
-        html = html + "      </select>"; 
-        html = html + "   </div>";
+        // for (String stages : stage) {
+        //     html = html + " <option>" + stages + "</option>";
+        // }
+        // html = html + "      </select>"; 
+        // html = html + "   </div>";
 
-        html = html + "   <div class='form-group5'>";
-        html = html + "      <label for='causeofloss_drop'>Cause of loss:</label>";
-        html = html + "      <select id='causeofloss_drop' name='causeofloss_drop'>";
+        // html = html + "   <div class='form-group'>";
+        // html = html + "      <label for='causeofloss_drop'>Cause of loss:</label>";
+        // html = html + "      <select id='causeofloss_drop' name='causeofloss_drop' multiple>";
         
         
 
-        for (String causes : cause) {
-            html = html + " <option>" + causes + "</option>";
-        }
-        html = html + "      </select>"; 
+        // for (String causes : cause) {
+        //     html = html + " <option>" + causes + "</option>";
+        // }
+        // html = html + "      </select>"; 
         html = html + "   </div>";
 
         html = html + "   <button type='submit' class='btn btn-primary'>Submit</button>";
@@ -150,17 +151,18 @@ public class PageST2B implements Handler {
 
         String startYear_drop = context.formParam("startyear_drop");
         String endYear_drop = context.formParam("endyear_drop");
-        String activity_drop = context.formParam("activity_drop");
-        String causeOfLoss_drop = context.formParam("causeofloss_drop");
-        String stage_drop = context.formParam("supplystage_drop");
+        // String activity_drop = context.formParam("activity_drop");
+        // String causeOfLoss_drop = context.formParam("causeofloss_drop");
+        // String stage_drop = context.formParam("supplystage_drop");
         String foodGroup_drop = context.formParam("foodgroup_drop");
-        if (startYear_drop == null || endYear_drop == null || activity_drop == null ||
-        causeOfLoss_drop == null || foodGroup_drop == null || stage_drop == null ) {
-            html = html + "<h2><i>No Results to show for dropbox</i></h2>";
-        }
-        else {
-            html = html + outputData(startYear_drop, endYear_drop, activity_drop, foodGroup_drop, causeOfLoss_drop, stage_drop);
-        }
+        // if (startYear_drop == null || endYear_drop == null || activity_drop == null ||
+        // causeOfLoss_drop == null || foodGroup_drop == null || stage_drop == null ) {
+        //     html = html + "<h2><i>No Results to show for dropbox</i></h2>";
+        // }
+        // else {
+            html = html + outputData(startYear_drop, endYear_drop, foodGroup_drop);
+            // , activity_drop, foodGroup_drop, causeOfLoss_drop, stage_drop
+        // }
 
         // Close Content div
         html = html + "</div>";
@@ -345,7 +347,7 @@ public class PageST2B implements Handler {
             statement.setQueryTimeout(30);
 
             // The Query
-            String query = "SELECT DISTINCT stage FROM foodlossdata;";
+            String query = "SELECT DISTINCT stage FROM foodlossdata WHERE stage != '';";
 
             System.out.println(query);
 
@@ -395,7 +397,7 @@ public class PageST2B implements Handler {
             statement.setQueryTimeout(30);
 
             // The Query
-            String query = "SELECT DISTINCT causeOfLoss FROM foodlossdata;";
+            String query = "SELECT DISTINCT causeOfLoss FROM foodlossdata WHERE causeOfLoss != '';";
 
             System.out.println(query);
 
@@ -430,27 +432,27 @@ public class PageST2B implements Handler {
         return cause;
     }
 
-    public String outputData (String start, String end, String activity, String foodGroup, String causeOfLoss, String stage) {
+    public String outputData (String start, String end, String group) {
         String html = "";
         html = html + "<h2> Loss Percent values </h2>";
 
-        ArrayList<Integer> lossPercentageDiff = getDiff(start, end, activity, foodGroup, causeOfLoss, stage);
+        ArrayList<String> lossPercentageDiff = getDiff(start, end, group);
 
-        html = html + "<ul>";
-        for (int loss : lossPercentageDiff) {
-            html = html + "<li>" + loss + "</li>";
+        if(lossPercentageDiff.isEmpty()) {
+            html = html + "<p> No data is available </p>";
         }
-        html = html + "</ul>";
-
-        
-
+        else {
+        for (String info : lossPercentageDiff) {
+            html = html + "<p>" + info + "</p>";
+        }
+    }
 
         return html;
     }
 
 
-    public ArrayList<Integer> getDiff(String start, String end, String activity, String foodGroup, String causeOfLoss, String stage) {
-        ArrayList<Integer> diff= new ArrayList<Integer>();
+    public ArrayList<String> getDiff(String start, String end, String foodGroup) {
+        ArrayList<String> diff = new ArrayList<String>();
 
         // Setup the variable for the JDBC connection
         Connection connection = null;
@@ -465,25 +467,42 @@ public class PageST2B implements Handler {
 
             // The Query
             String query = "SELECT" +
-            "((ends.endaverageloss - start.startaverageloss)/start.startaverageloss * 100) AS loss" +
+            " start.commodityName, start.activityName, start.stage, start.causeOfLoss, ((ends.endaverageloss - start.startaverageloss)/start.startaverageloss * 100) AS loss" +
             " FROM " +
-            " (SELECT DISTINCT commodityName, AVG(lossPercentage) AS startaverageloss FROM commodity AS c " +
+            " (SELECT DISTINCT commodityName, activityName, causeOfLoss, stage, AVG(lossPercentage) AS startaverageloss FROM commodity AS c " +
             " JOIN FOODLOSSDATA AS f ON c.cpcCode = f.cpcCodeFoodGroup " +
-            " WHERE YEAR = " + start +
-            " AND (activityName = '" + activity + "' ) " +
-            " AND (causeofloss = '" + causeOfLoss + "' ) " +
-            " AND (stage = '" + stage + "') " +
-            "GROUP BY commodityName) AS start " +
+            " WHERE f.YEAR = " + start + " AND commodityName = '" + foodGroup + "'" +
+            // +
+            // " AND (" + activity + " = ' ' OR f.activityName = '" + activity + "' ) " +
+            // " AND (" + causeOfLoss + " = ' ' OR f.causeofloss = '" + causeOfLoss + "' ) " +
+            // " AND (" + stage + " = ' ' OR f.stage = '" + stage + "') " +
+            " GROUP BY commodityName, activityName, causeOfLoss, stage) AS start " +   
             
-            "JOIN " +
+            " JOIN " +
             
-            "(SELECT DISTINCT commodityName, AVG(lossPercentage) AS endaverageloss FROM commodity AS c " +
+            "(SELECT DISTINCT commodityName, activityName, causeOfLoss, stage, AVG(lossPercentage) AS endaverageloss FROM commodity AS c " +
             "JOIN FOODLOSSDATA AS f ON c.cpcCode = f.cpcCodeFoodGroup " +
-            " WHERE YEAR = " + end  +
-            " AND (activityName = '" + activity + "' ) AND (causeofloss = '" + causeOfLoss + "' ) AND " +
-            "(stage = '" + stage + "') " +
-            "GROUP BY commodityName) AS ends " +
-            "ON start.commodityName = ends.commodityName;";
+            " WHERE YEAR = " + end + " AND commodityName = '" + foodGroup + "'" +
+            // +
+            // " AND (" + activity + " = ' ' OR activityName = '" + activity + "' ) AND (" + causeOfLoss + " = ' ' OR causeofloss = '" + causeOfLoss + "' ) AND " +
+            // "(" + stage + " = ' ' OR stage = '" + stage + "') " +
+            " GROUP BY commodityName, activityName, causeOfLoss, stage) AS ends " +
+            " ON start.commodityName = ends.commodityName;";
+        //     String query = "SELECT " +
+        //     "commodityName, activityName, stage, causeOfLoss, " + 
+        //     "((SUM(CASE WHEN year = " + end + " THEN lossPercentage ELSE 0 END) - " +
+        //      "SUM(CASE WHEN year = " + start + " THEN lossPercentage ELSE 0 END)) / " +
+        //     " SUM(CASE WHEN year = " + start + " THEN lossPercentage ELSE 0 END)) * 100 " +
+        //     "AS lossPercent FROM " +
+        //     "FoodLossData AS f " +
+        //     " JOIN commodity AS c ON f.cpcCodeFoodGroup = c.cpcCode " +
+        //     " WHERE " +
+        //     "year >=" + start + " AND year <= " + end +
+        //     " AND (f.activityName = '" + activity + "' OR f.activityName = ' ') " +
+        //     " AND (f.stage = '" + stage + "' OR f.stage = ' ') AND (f.causeOfLoss = '" + causeOfLoss + "' OR f.causeOfLoss = ' ') " +
+        // " GROUP BY " +
+        // "c.commodityName, f.activityName, f.stage, f.causeOfLoss; ";
+        
             System.out.println(query);
 
             // Get Result
@@ -491,13 +510,40 @@ public class PageST2B implements Handler {
 
             // Process all of the results
             while (results.next()) {
-                int lossPerc = results.getInt("loss");
 
-                diff.add(lossPerc);
+                String group = results.getString("commodityName");
+                String activity = results.getString("activityName");
+                String stage = results.getString("stage");
+                String causeOfLoss = results.getString("causeOfLoss");
+                double lossPerc = results.getDouble("loss");
+
+            if(!group.equals("") && !activity.equals("") && !causeOfLoss.equals("") && !stage.equals("")) {
+                String details = "Commodity: " + group + ", ActivityName: " + activity + 
+                ", Stage: " + stage + ", Cause of Loss: " + causeOfLoss + ", Loss Percentage: " + lossPerc;
+                diff.add(details);
             }
-
+            if (activity.equals("")){
+                activity = "No activity";
+                String details = "Commodity: " + group + ", ActivityName: " + activity + 
+                ", Stage: " + stage + ", Cause of Loss: " + causeOfLoss + ", Loss Percentage: " + lossPerc;
+                diff.add(details);
+            }
+            if (causeOfLoss.equals("")){
+                causeOfLoss = "No cause";
+                String details = "Commodity: " + group + ", ActivityName: " + activity + 
+                ", Stage: " + stage + ", Cause of Loss: " + causeOfLoss + ", Loss Percentage: " + lossPerc;
+                diff.add(details);
+            }
+            if (stage.equals("")){
+                stage = "No stage";
+                String details = "Commodity: " + group + ", ActivityName: " + activity + 
+                ", Stage: " + stage + ", Cause of Loss: " + causeOfLoss + ", Loss Percentage: " + lossPerc;
+                diff.add(details);
+            }
+            }
+        
             // Close the statement because we are done with it
-            statement.close();
+           statement.close();
         } catch (SQLException e) {
             // If there is an error, lets just pring the error
             System.err.println(e.getMessage());
@@ -512,8 +558,8 @@ public class PageST2B implements Handler {
                 System.err.println(e.getMessage());
             }
         }
-
         // Finally we return all of the movies
         return diff;
     }
 }
+
