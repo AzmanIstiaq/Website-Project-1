@@ -33,7 +33,11 @@ public class PageIndex implements Handler {
         String html = "<html>";
 
         // Add some Header information
-        html = html + "<head>" + 
+        html = html + "<head <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\r\n" + //
+                        "<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\r\n" + //
+                        "<link href=\"https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap\" rel=\"stylesheet\"<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\r\n" + //
+                        "<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\r\n" + //
+                        "<link href=\"https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap\" rel=\"stylesheet\">" + 
                "<title>Homepage</title>";
 
         // Add some CSS (external file)
@@ -70,9 +74,11 @@ public class PageIndex implements Handler {
         html = html + "<div class='content'>";
 
         // Add HTML for the page content
-        // html = html + """
-        //     <p>Homepage content</p>
-        //     """;
+        html = html + """
+            <div id='main_div'>
+                <div id='foodlosspicturediv'> <img id='foodlosspicture' src='rotten_food_picture.png'> </div>
+            </div>
+            """;
 
         // Get the ArrayList of Strings of all countries
         JDBCConnection jdbc = new JDBCConnection();
@@ -84,7 +90,7 @@ public class PageIndex implements Handler {
 
         // Finally we can print out all of the countries
         for (Country name : countryNames) {
-            html = html + "<li>" + name.toString() + "</li>";
+            html = html + "<li>" + name + "</li>";
         }
 
         // Finish the List HTML 

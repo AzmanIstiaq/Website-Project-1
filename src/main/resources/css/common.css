@@ -5,7 +5,8 @@
 }
 
 body {
-   font-family: Arial;
+   font-family: "Poppins", sans-serif;
+   font-weight: 500;
    padding: 10px;
    background: white;
    display: flex;
@@ -94,4 +95,31 @@ img.top-image {
   flex-wrap: wrap;
  }
 
+ /* #foodlosspicture {
+  max-width: 60%;
+  max-height: 60%;
+  display: inline-block;
+  
+ }
+
+ #foodlosspicturediv {
+  width: 50%;
+  padding: 10px;
+  margin: 10px;
+  align-content: center;
+  align-self: center;
+ } */
+
+ #foodlosspicture {
+  max-width: 70%;
+  max-height: 70%; 
+  display: block; 
+  margin: auto; 
+}
+
+#foodlosspicturediv {
+  width: 50%; 
+  padding: 20px;
+  margin: left;
+}
 
