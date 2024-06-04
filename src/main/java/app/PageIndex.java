@@ -72,33 +72,41 @@ public class PageIndex implements Handler {
 
         // Add Div for page Content
         html = html + "<div class='content'>";
+        
+        JDBCConnection jdbc = new JDBCConnection();
+        
 
         // Add HTML for the page content
         html = html + """
             <div id='main_div'>
                 <div id='foodlosspicturediv'> <img id='foodlosspicture' src='rotten_food_picture.png'> </div>
-            </div>
-            """;
+                <div id='mainpagecontentdiv'>Data of food loss from year""";
+        
+        ArrayList<Integer> minYear = jdbc.getMinYear();
+            for (Integer year : minYear) {
+                 html = html + " " + year;
+            }
+                
+        html = html + " to ";
+        
+        ArrayList<Integer> maxYear = jdbc.getMaxYear();
+                for (Integer year : maxYear) {
+                    html = html + year + ".";
+                }
 
-        // Get the ArrayList of Strings of all countries
-        JDBCConnection jdbc = new JDBCConnection();
+        html = html + " Year ";
+        ArrayList<Integer> maxFoodLossYear = jdbc.getMaxFoodLossYear();
+            for (Integer year : maxFoodLossYear) {
+                html = html + year + " has the maximum percentage of food loss of ";
+            }
+        ArrayList<Integer> maxFoodLoss = jdbc.getMaxFoodLoss();
+            for (Integer loss : maxFoodLoss) {
+                html = html + loss + "%.";
+            } 
 
-        ArrayList<Country> countryNames = jdbc.getAllCountries();
 
-        // Add HTML for the country list
-        html = html + "<h1>All Countries in the food loss database</h1>" + "<ul>";
-
-        // Finally we can print out all of the countries
-        for (Country name : countryNames) {
-            html = html + "<li>" + name + "</li>";
-        }
-
-        // Finish the List HTML 
-        html = html + "</ul>";
-
-        // Close Content div
-        html = html + "</div>";
-
+        
+        html = html +"</div></div>";
         // Footer
         html = html + """
             <div class='footer'>
@@ -113,11 +121,5 @@ public class PageIndex implements Handler {
         // DO NOT MODIFY THIS
         // Makes Javalin render the webpage
         context.html(html);
-    }
-
-
-    /**
-     * Get the names of the countries in the database.
-     */
-    
+    }  
 }
