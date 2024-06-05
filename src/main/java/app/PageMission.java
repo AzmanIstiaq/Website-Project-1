@@ -111,9 +111,12 @@ public class PageMission implements Handler {
             html = html + "<p><b> Name</b>: " + persona1234.getName() + "</p>";
             html = html + "<p><b> Needs of " + persona1234.getName() + "</b>: " + persona1234.getNeeds() + "</p>";
             html = html + "<p><b> Goals of " + persona1234.getName() + "</b>: " + persona1234.getGoals() + "</p>";
-            String image = Base64.getEncoder().encodeToString(persona1234.getImage());
-            html = html + "<img src= 'data:image/jpef;base64," + image + "' />";
+            html = html + "<div class= 'image'>" +
+                    "<div class = 'image'> <img class = 'personapicture' src = '" + persona1234.getImage() + "' width = '200' height = '200'> </div>" +
+                "</div>";
+            html = html + "<br></br>";
         }
+
         html = html + "</div>";
         html = html + "</div>";
         // Footer

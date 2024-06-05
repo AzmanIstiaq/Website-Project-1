@@ -2,11 +2,11 @@ package app;
 
 public class Personas {
     private String name;
-    private byte[] image;
+    private String image;
     private String needs;
     private String goals;
 
-    public Personas (String name, byte[] image, String needs, String goals) {
+    public Personas (String name, String image, String needs, String goals) {
         this.name = name;
         this.image= image;
         this.needs = needs;
@@ -17,7 +17,7 @@ public class Personas {
         return name;
     }
 
-    public byte[] getImage() {
+    public String getImage() {
         return image;
     }
 

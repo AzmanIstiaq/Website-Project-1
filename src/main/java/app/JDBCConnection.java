@@ -106,7 +106,7 @@ public class JDBCConnection {
             statement.setQueryTimeout(30);
 
             // The Query
-            String query = "SELECT name, image, needs, goals FROM PERSONAATTRIBUTES AS PA JOIN PERSONAS AS p ON PA.name = p.name;";
+            String query = "SELECT pa.name, image, needs, goals FROM PERSONAATTRIBUTES AS PA JOIN PERSONAS AS p ON PA.name = p.name;";
             
             // Get Result
             ResultSet results = statement.executeQuery(query);
@@ -114,8 +114,8 @@ public class JDBCConnection {
             // Process all of the results
             while (results.next()) {
                 // Lookup the columns we need
-                String name    = results.getString("name");
-                byte[] image  = results.getBytes("image");
+                String name  = results.getString("name");
+                String image  = results.getString("image");
                 String needs = results.getString("needs");
                 String goals = results.getString("goals");
 
