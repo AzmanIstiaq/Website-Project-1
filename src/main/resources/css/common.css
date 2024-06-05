@@ -95,6 +95,10 @@ img.top-image {
   flex-wrap: wrap;
  }
 
+ table, th, td {
+  border : 1px solid black;
+ }
+
  /* #foodlosspicture {
   max-width: 60%;
   max-height: 60%;
@@ -113,24 +117,13 @@ img.top-image {
  #foodlosspicture {
   max-width: 70%;
   max-height: 70%; 
-  justify-content: center;
+  display: block; 
+  margin: auto; 
 }
 
 #foodlosspicturediv {
   width: 50%; 
   padding: 20px;
-  display: block;
-  margin: auto;
-}
-
-#mainpagecontentdiv{
-  width: 50%; 
-  padding: 20px;
   margin: left;
-  content: center;
-}
-
-#main_div {
-  display: flex;
 }
 
