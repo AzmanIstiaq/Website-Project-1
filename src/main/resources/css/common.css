@@ -115,15 +115,29 @@ img.top-image {
  } */
 
  #foodlosspicture {
-  max-width: 70%;
-  max-height: 70%; 
-  display: block; 
-  margin: auto; 
+  max-width: 80%;
+  max-height: 80%; 
 }
 
 #foodlosspicturediv {
   width: 50%; 
   padding: 20px;
   margin: left;
+  display: grid;
+  place-items: center;
+}
+
+#main_div {
+  display: flex;
+  width: 100%;
+  Height: 100%;
+  
+}
+
+#mainpagecontentdiv {
+  padding: 20px;
+  width: 50%;
+  display: grid;
+  place-items: center;
 }
 
