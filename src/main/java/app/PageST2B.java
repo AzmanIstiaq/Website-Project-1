@@ -231,7 +231,7 @@ public class PageST2B implements Handler {
             statement.setQueryTimeout(30);
 
             // The Query
-            String query = "SELECT commodityName FROM COMMODITY WHERE cpcCode IN (11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 29, 32, 211, 212, 213, 214, 215, 216, 217, 218, 219, 221, 222, 223, 231, 232, 233, 234, 235, 236, 237, 239, 241, 242, 243, 244, 250, 261);";
+            String query = "SELECT foodGroupName FROM FoodGroup;";
             System.out.println(query);
 
             // Get Result
@@ -239,7 +239,7 @@ public class PageST2B implements Handler {
 
             // Process all of the results
             while (results.next()) {
-                String group = results.getString("commodityName");
+                String group = results.getString("foodGroupName");
 
                 foodGroup.add(group);
             }
@@ -315,7 +315,7 @@ public class PageST2B implements Handler {
             int i;
             // The Query
             for (String group : foodGroup) {
-            String query = "SELECT" + " start.commodityName";
+            String query = "SELECT" + " start.foodgroupName";
 
             for (String selected : preference) {
                 query = query + ", start." + selected;
@@ -323,14 +323,14 @@ public class PageST2B implements Handler {
 
             query = query + " , ((ends.endaverageloss - start.startaverageloss)/start.startaverageloss * 100) AS loss FROM (";
             
-            query = query + "SELECT DISTINCT commodityName, ";
+            query = query + "SELECT DISTINCT foodgroupname, ";
             for (String selected : preference) {
                 query = query + selected + ", ";
             }
-            query = query + "AVG(lossPercentage) AS startaverageloss FROM commodity AS c " +
-            " JOIN FOODLOSSDATA AS f ON c.cpcCode = f.cpcCodeFoodGroup " +
-            " WHERE f.YEAR = " + start + " AND commodityName = '" + group + "'" +
-            " GROUP BY commodityName";
+            query = query + "AVG(lossPercentage) AS startaverageloss FROM foodgroup AS f " +
+            " JOIN FOODLOSSDATA AS f1 ON f.foodgroupcpc = f1.cpcCodeFoodGroup " +
+            " WHERE f1.YEAR = " + start + " AND foodgroupname = '" + group + "'" +
+            " GROUP BY foodgroupname";
            
             for (String selected : preference) {
                 query = query + " , " + selected;
@@ -338,22 +338,22 @@ public class PageST2B implements Handler {
             
             query = query + ") AS start JOIN (";
             
-            query = query + "SELECT DISTINCT commodityName";
+            query = query + "SELECT DISTINCT foodgroupname";
 
             for (String selected : preference) {
                 query = query + " , " + selected;
             }
 
-            query = query + ", AVG(lossPercentage) AS endaverageloss FROM commodity AS c " +
-            "JOIN FOODLOSSDATA AS f ON c.cpcCode = f.cpcCodeFoodGroup " +
-            " WHERE YEAR = " + end + " AND commodityName = '" + group  + "'" +
-            " GROUP BY commodityName";
+            query = query + ", AVG(lossPercentage) AS endaverageloss FROM foodgroup AS f " +
+            "JOIN FOODLOSSDATA AS f1 ON f.foodgroupcpc = f1.cpcCodeFoodGroup " +
+            " WHERE f1.YEAR = " + end + " AND foodgroupname = '" + group  + "'" +
+            " GROUP BY foodgroupname";
 
             for (String selected : preference) {
                 query = query + ", " + selected;
             }
             query = query + ") AS ends " +
-            "ON start.commodityName = ends.commodityName";
+            "ON start.foodgroupname = ends.foodgroupname";
 
 
         
@@ -368,7 +368,7 @@ public class PageST2B implements Handler {
             while (results.next()) {
                 hasInfo = true;
                 String details = "<tr>" +
-                "<td>" + results.getString("commodityName") + "</td>";
+                "<td>" + results.getString("foodGroupName") + "</td>";
                 for (String selected : preference) {
                     String selected1 = results.getString(selected);
                     if (selected1.equals("")) {

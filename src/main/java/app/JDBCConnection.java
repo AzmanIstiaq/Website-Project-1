@@ -1,7 +1,9 @@
 package app;
 
 import java.util.ArrayList;
-
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -315,7 +317,7 @@ public class JDBCConnection {
             statement.setQueryTimeout(30);
 
             // The Query
-            String query = "SELECT commodityName FROM COMMODITY WHERE cpcCode IN (11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 29, 32, 211, 212, 213, 214, 215, 216, 217, 218, 219, 221, 222, 223, 231, 232, 233, 234, 235, 236, 237, 239, 241, 242, 243, 244, 250, 261);";
+            String query = "SELECT foodGroupName FROM FoodGroup";
             System.out.println(query);
 
             // Get Result
@@ -323,7 +325,7 @@ public class JDBCConnection {
 
             // Process all of the results
             while (results.next()) {
-                String group = results.getString("commodityName");
+                String group = results.getString("foodGroupName");
 
                 foodGroup.add(group);
             }
@@ -397,73 +399,7 @@ public class JDBCConnection {
         return cause;
     }
 
-    public ArrayList<Integer> getDiff(String start, String end, String activity, String foodGroup, String causeOfLoss, String stage) {
-        ArrayList<Integer> diff= new ArrayList<Integer>();
-
-        // Setup the variable for the JDBC connection
-        Connection connection = null;
-
-        try {
-            // Connect to JDBC data base
-            connection = DriverManager.getConnection(JDBCConnection.DATABASE);
-
-            // Prepare a new SQL Query & Set a timeout
-            Statement statement = connection.createStatement();
-            statement.setQueryTimeout(30);
-
-            // The Query
-            String query = "SELECT" +
-            "((ends.endaverageloss - start.startaverageloss)/start.startaverageloss * 100) AS loss" +
-            " FROM " +
-            " (SELECT DISTINCT commodityName, AVG(lossPercentage) AS startaverageloss FROM commodity AS c " +
-            " JOIN FOODLOSSDATA AS f ON c.cpcCode = f.cpcCodeFoodGroup " +
-            " WHERE YEAR = " + start +
-            " AND (activityName = '" + activity + "' ) " +
-            " AND (causeofloss = '" + causeOfLoss + "' ) " +
-            " AND (stage = '" + stage + "') " +
-            "GROUP BY commodityName) AS start " +
-            
-            "JOIN " +
-            
-            "(SELECT DISTINCT commodityName, AVG(lossPercentage) AS endaverageloss FROM commodity AS c " +
-            "JOIN FOODLOSSDATA AS f ON c.cpcCode = f.cpcCodeFoodGroup " +
-            " WHERE YEAR = " + end  +
-            " AND (activityName = '" + activity + "' ) AND (causeofloss = '" + causeOfLoss + "' ) AND " +
-            "(stage = '" + stage + "') " +
-            "GROUP BY commodityName) AS ends " +
-            "ON start.commodityName = ends.commodityName;";
-            System.out.println(query);
-
-            // Get Result
-            ResultSet results = statement.executeQuery(query);
-
-            // Process all of the results
-            while (results.next()) {
-                int lossPerc = results.getInt("loss");
-
-                diff.add(lossPerc);
-            }
-
-            // Close the statement because we are done with it
-            statement.close();
-        } catch (SQLException e) {
-            // If there is an error, lets just pring the error
-            System.err.println(e.getMessage());
-        } finally {
-            // Safety code to cleanup
-            try {
-                if (connection != null) {
-                    connection.close();
-                }
-            } catch (SQLException e) {
-                // connection close failed.
-                System.err.println(e.getMessage());
-            }
-        }
-
-        // Finally we return all of the movies
-        return diff;
-    }
+    
 
     public ArrayList<Integer> getYear() {
         ArrayList<Integer> years = new ArrayList<Integer>();
@@ -709,6 +645,161 @@ public class JDBCConnection {
         // Finally we return all of the movies
         return maxFoodLossYear;
     }
+
+    public ArrayList<String> getCommodity() {
+        ArrayList<String> commodity = new ArrayList<String>();
+
+        Connection connection = null;
+
+        try {
+            // Connect to JDBC data base
+            connection = DriverManager.getConnection(JDBCConnection.DATABASE);
+
+            // Prepare a new SQL Query & Set a timeout
+            Statement statement = connection.createStatement();
+            statement.setQueryTimeout(30);
+
+            // The Query
+            String query = "SELECT commodityName FROM commodity;";
+            System.out.println(query);
+
+            // Get Result
+            ResultSet results = statement.executeQuery(query);
+
+            // Process all of the results
+            while (results.next()) {
+                String commodity1 = results.getString("commodityName");
+                commodity.add(commodity1);
+            }
+
+            // Close the statement because we are done with it
+            statement.close();
+        } catch (SQLException e) {
+            // If there is an error, lets just pring the error
+            System.err.println(e.getMessage());
+        } finally {
+            // Safety code to cleanup
+            try {
+                if (connection != null) {
+                    connection.close();
+                }
+            } catch (SQLException e) {
+                // connection close failed.
+                System.err.println(e.getMessage());
+            }
+        }
+
+
+        return commodity;
+    }
+
+    public static ArrayList<String> getRecords(String commodity, String sim) {
+        ArrayList<String> record = new ArrayList<String>();
+
+        Connection connection = null;
+
+        try {
+            // Connect to JDBC data base
+            connection = DriverManager.getConnection(JDBCConnection.DATABASE);
+
+            // Prepare a new SQL Query & Set a timeout
+            Statement statement = connection.createStatement();
+            statement.setQueryTimeout(30);
+
+            // The Query
+            if (sim.equals("The highest percentage of food loss/waste product")) {
+            String query = "SELECT MAX(f1.lossPercentage) AS max, foodGroupName" +
+            " FROM FOODLOSSDATA AS f1" +
+            " JOIN commodity AS c ON c.cpcCode = f1.cpcCode" + 
+            " JOIN foodGroup AS f ON f.foodGroupCpc = c.foodGroupCode" +
+            " WHERE c.foodGroupCode = (" +
+            " SELECT foodGroupCode" +
+            " FROM commodity" +
+            " WHERE commodityName = '" + commodity + "'" +
+            ")" + 
+            "GROUP BY c.foodGroupCode;";
+            System.out.println(query);
+
+            // Get Result
+            ResultSet results = statement.executeQuery(query);
+
+            // Process all of the results
+            while (results.next()) {
+                String record1 = "<tr>" +
+                "<td>" + results.getString("foodGroupName") + "</td>" +
+                "<td>" + results.getString("max") + "</td>";
+                record.add(record1);
+            }
+        }
+        else if (sim.equals("The lowest percentage of food loss/waste product")) {
+            String query = "SELECT MIN(f1.lossPercentage) AS min, foodGroupName" +
+            " FROM FOODLOSSDATA AS f1" +
+            " JOIN commodity AS c ON c.cpcCode = f1.cpcCode" + 
+            " JOIN foodGroup AS f ON f.foodGroupCpc = c.foodGroupCode" +
+            " WHERE c.foodGroupCode = (" +
+            " SELECT foodGroupCode" +
+            " FROM commodity" +
+            " WHERE commodityName = '" + commodity + "'" +
+            ")" + 
+            "GROUP BY c.foodGroupCode;";
+            System.out.println(query);
+
+            // Get Result
+            ResultSet results = statement.executeQuery(query);
+
+            // Process all of the results
+            while (results.next()) {
+                String record1 = "<tr>" +
+                "<td>" + results.getString("foodGroupName") + "</td>" +
+                "<td>" + results.getString("min") + "</td>";
+                record.add(record1);
+            }
+        }
+        else if (sim.equals("The ratio of food loss to food waste")) {
+            String query = "SELECT AVG(f1.lossPercentage) AS avg, foodGroupName" +
+            " FROM FOODLOSSDATA AS f1" +
+            " JOIN commodity AS c ON c.cpcCode = f1.cpcCode" +
+            " JOIN foodGroup AS f ON f.foodGroupCpc = c.foodGroupCode" +
+            " WHERE c.foodGroupCode = (" +
+            " SELECT foodGroupCode" +
+            " FROM commodity" +
+            " WHERE commodityName = '" + commodity + "'" +
+            ")" + 
+            "GROUP BY c.foodGroupCode;";
+            System.out.println(query);
+
+            // Get Result
+            ResultSet results = statement.executeQuery(query);
+
+            // Process all of the results
+            while (results.next()) {
+                String record1 = "<tr>" +
+                "<td>" + results.getString("foodGroupName") + "</td>" +
+                "<td>" + results.getString("avg") + "</td>";
+                record.add(record1);
+            }
+        }
+            // Close the statement because we are done with it
+            statement.close();
+        } catch (SQLException e) {
+            // If there is an error, lets just pring the error
+            System.err.println(e.getMessage());
+        } finally {
+            // Safety code to cleanup
+            try {
+                if (connection != null) {
+                    connection.close();
+                }
+            } catch (SQLException e) {
+                // connection close failed.
+                System.err.println(e.getMessage());
+            }
+        }
+
+        return record;
+    }
+
+
 
 
 }
