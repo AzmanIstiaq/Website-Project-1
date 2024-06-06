@@ -2,6 +2,8 @@ package app;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
@@ -119,10 +121,10 @@ public class PageST2B implements Handler {
         html = html + "   <div class='form-group'>";
         html = html + "      <label for='order_drop'>Select the order:</label>";
         html = html + "      <select id='order_drop' name='order_drop'>";
+
             html = html + " <option>" + "Ascending" + "</option>";
             html = html + " <option>" + "Descending" + "</option>";
             html = html + "</select>"; 
-        
         html = html + "   </div>";
 
         html = html + "   <button type='submit' class='btn btn-primary'>Submit</button>";
@@ -134,6 +136,7 @@ public class PageST2B implements Handler {
         String endYear_drop = context.formParam("endyear_drop");
         List<String> foodGroup_drop = context.formParams("foodgroup_drop");
         List<String> preference = context.formParams("column_drop");
+        String order_drop = context.formParam("order_drop");
         // if (startYear_drop == null || endYear_drop == null || activity_drop == null ||
         // causeOfLoss_drop == null || foodGroup_drop == null || stage_drop == null ) {
         //     html = html + "<h2><i>No Results to show for dropbox</i></h2>";
@@ -228,7 +231,7 @@ public class PageST2B implements Handler {
             statement.setQueryTimeout(30);
 
             // The Query
-            String query = "SELECT commodityName FROM COMMODITY WHERE cpcCode IN (11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 29, 32, 211, 212, 213, 214, 215, 216, 217, 218, 219, 221, 222, 223, 231, 232, 233, 234, 235, 236, 237, 239, 241, 242, 243, 244, 250, 261);";
+            String query = "SELECT foodGroupName FROM FoodGroup;";
             System.out.println(query);
 
             // Get Result
@@ -236,7 +239,7 @@ public class PageST2B implements Handler {
 
             // Process all of the results
             while (results.next()) {
-                String group = results.getString("commodityName");
+                String group = results.getString("foodGroupName");
 
                 foodGroup.add(group);
             }
@@ -265,7 +268,7 @@ public class PageST2B implements Handler {
 
     public String outputData (String start, String end, List<String> group, List<String> preference) {
         String html = "";
-        html = html + "<h2> Loss Percent values </h2>";
+        html = html + "<h2> Loss Percent Analysis </h2>";
 
         ArrayList<String> lossPercentageDiff = getDiff(start, end, group, preference);
 
@@ -281,10 +284,14 @@ public class PageST2B implements Handler {
         }
         html = html +"<th>Loss difference</th></tr>";
 
-        for (String info : lossPercentageDiff) {
-            html = html + info;
-        }
+        Set<String> data = new HashSet<>();
 
+        for (String info : lossPercentageDiff) {
+            if (!data.contains(info)) {
+               html = html + info;
+               data.add(info);
+        }
+    }
         html = html + "</table>";
     }  
 
@@ -307,8 +314,8 @@ public class PageST2B implements Handler {
             statement.setQueryTimeout(30);
             int i;
             // The Query
-            for (i = 0; i < foodGroup.size(); ++i) {
-            String query = "SELECT" + " start.commodityName";
+            for (String group : foodGroup) {
+            String query = "SELECT" + " start.foodgroupName";
 
             for (String selected : preference) {
                 query = query + ", start." + selected;
@@ -316,47 +323,52 @@ public class PageST2B implements Handler {
 
             query = query + " , ((ends.endaverageloss - start.startaverageloss)/start.startaverageloss * 100) AS loss FROM (";
             
-            query = query + "SELECT DISTINCT commodityName, ";
+            query = query + "SELECT DISTINCT foodgroupname, ";
             for (String selected : preference) {
                 query = query + selected + ", ";
             }
-            query = query + "AVG(lossPercentage) AS startaverageloss FROM commodity AS c " +
-            " JOIN FOODLOSSDATA AS f ON c.cpcCode = f.cpcCodeFoodGroup " +
-            " WHERE f.YEAR = " + start + " AND commodityName = '" + foodGroup.get(i) + "'" +
-            " GROUP BY commodityName";
+            query = query + "AVG(lossPercentage) AS startaverageloss FROM foodgroup AS f " +
+            " JOIN FOODLOSSDATA AS f1 ON f.foodgroupcpc = f1.cpcCodeFoodGroup " +
+            " WHERE f1.YEAR = " + start + " AND foodgroupname = '" + group + "'" +
+            " GROUP BY foodgroupname";
+           
             for (String selected : preference) {
                 query = query + " , " + selected;
             }
             
             query = query + ") AS start JOIN (";
             
-            query = query + "SELECT DISTINCT commodityName";
+            query = query + "SELECT DISTINCT foodgroupname";
 
             for (String selected : preference) {
                 query = query + " , " + selected;
             }
 
-            query = query + ", AVG(lossPercentage) AS endaverageloss FROM commodity AS c " +
-            "JOIN FOODLOSSDATA AS f ON c.cpcCode = f.cpcCodeFoodGroup " +
-            " WHERE YEAR = " + end + " AND commodityName = '" + foodGroup.get(i) + "'" +
-            " GROUP BY commodityName";
+            query = query + ", AVG(lossPercentage) AS endaverageloss FROM foodgroup AS f " +
+            "JOIN FOODLOSSDATA AS f1 ON f.foodgroupcpc = f1.cpcCodeFoodGroup " +
+            " WHERE f1.YEAR = " + end + " AND foodgroupname = '" + group  + "'" +
+            " GROUP BY foodgroupname";
+
             for (String selected : preference) {
                 query = query + ", " + selected;
             }
             query = query + ") AS ends " +
-            "ON start.commodityName = ends.commodityName" +
-            " ORDER BY loss DESC;";
-       
+            "ON start.foodgroupname = ends.foodgroupname";
+
+
         
             System.out.println(query);
 
             // Get Result
             ResultSet results = statement.executeQuery(query);
 
+            boolean hasInfo = false;
+
             // Process all of the results
             while (results.next()) {
+                hasInfo = true;
                 String details = "<tr>" +
-                "<td>" + results.getString("commodityName") + "</td>";
+                "<td>" + results.getString("foodGroupName") + "</td>";
                 for (String selected : preference) {
                     String selected1 = results.getString(selected);
                     if (selected1.equals("")) {
@@ -364,35 +376,24 @@ public class PageST2B implements Handler {
                     }
                     details = details + "<td>" + selected1 + "</td>";
                 }
-                details = details + "<td>" + Math.round(results.getDouble("loss"))  + "%</td> </tr>"
-                
-                ;
-
-            // if (activity.equals("")){
-            //     activity = "No activity";
-
-            // }
-            // if (causeOfLoss.equals("")){
-            //     causeOfLoss = "No cause";
-            // }
-            // if (stage.equals("")){
-            //     stage = "No stage";
-            // }
-
-            
-
-            // String details = "<tr>" + 
-            // "<td>" + group + "</td>" +
-            // "<td>" + activity + "</td>" +
-            // "<td>" + causeOfLoss + "</td>" +
-            // "<td>" + stage + "</td>" +
-            // "<td>" + lossPerc + "</td> </tr>";
+                details = details + "<td>" + Math.round(results.getDouble("loss"))  + "%</td> </tr>";
 
             diff.add(details);
-            }
-            }
+                }
+
+                if (hasInfo == false) {
+                    String details1 = "<tr><td>No data is available for " + group;
+                    diff.add(details1);
+                }
+                }
+                
+            // MAKE SURE TO DO IF END YEAR < START YEAR AND TO ALO GET RID OF 2023 AND 2024
+            ///////////////////////////////////
+            /////////////////
+
+            
             // Close the statement because we are done with it
-           statement.close();
+            statement.close();
         } catch (SQLException e) {
             // If there is an error, lets just pring the error
             System.err.println(e.getMessage());
