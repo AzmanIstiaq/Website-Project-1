@@ -563,7 +563,8 @@ public class JDBCConnection {
             statement.setQueryTimeout(30);
 
             // The Query
-            String query = "Select MAX(lossPercentage) as MaxLossPercentage, Year FROM FoodLossData;";
+            String query = "Select MAX(lossPercentage) as MaxLossPercentage, Year FROM CountryLossData;";
+            
             System.out.println(query);
 
             // Get Result
@@ -612,7 +613,7 @@ public class JDBCConnection {
             statement.setQueryTimeout(30);
 
             // The Query
-            String query = "Select MAX(lossPercentage) as MaxLossPercentage, Year FROM FoodLossData;";
+            String query = "Select MAX(lossPercentage) as MaxLossPercentage, Year FROM CountryLossData;";
             System.out.println(query);
 
             // Get Result
