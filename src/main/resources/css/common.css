@@ -135,6 +135,8 @@ img.top-image {
 }
 
 #mainpagecontentdiv {
+  font-size: x-large;
+  font-weight: 600;
   padding: 20px;
   width: 50%;
   display: grid;
