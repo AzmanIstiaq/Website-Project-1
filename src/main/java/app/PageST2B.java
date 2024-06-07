@@ -137,14 +137,17 @@ public class PageST2B implements Handler {
         List<String> foodGroup_drop = context.formParams("foodgroup_drop");
         List<String> preference = context.formParams("column_drop");
         String order_drop = context.formParam("order_drop");
-        // if (startYear_drop == null || endYear_drop == null || activity_drop == null ||
-        // causeOfLoss_drop == null || foodGroup_drop == null || stage_drop == null ) {
-        //     html = html + "<h2><i>No Results to show for dropbox</i></h2>";
-        // }
-        // else {
-            html = html + outputData(startYear_drop, endYear_drop, foodGroup_drop, preference);
-            // , activity_drop, foodGroup_drop, causeOfLoss_drop, stage_drop
-        // }
+
+        if (startYear_drop != null && endYear_drop != null && !foodGroup_drop.isEmpty() && !preference.isEmpty()) {
+           if (Integer.valueOf(startYear_drop) < Integer.valueOf(endYear_drop)) {
+              html = html + outputData(startYear_drop, endYear_drop, foodGroup_drop, preference);
+           }
+           else {
+            html = html + "<h3><b>Select valid years (make sure end year is bigger than start year)</b></h3>";
+           }
+        }
+        
+            
 
         // Close Content div
         html = html + "</div>";
@@ -273,7 +276,7 @@ public class PageST2B implements Handler {
         ArrayList<String> lossPercentageDiff = getDiff(start, end, group, preference);
 
         if(lossPercentageDiff.isEmpty()) {
-            html = html + "<p> No data is available </p>";
+            html = html + "<h3> <b>No data is available for your selections or you haven't selected all fields<b></h3>";
         }
         else {
 
@@ -387,10 +390,6 @@ public class PageST2B implements Handler {
                 }
                 }
                 
-            // MAKE SURE TO DO IF END YEAR < START YEAR AND TO ALO GET RID OF 2023 AND 2024
-            ///////////////////////////////////
-            /////////////////
-
             
             // Close the statement because we are done with it
             statement.close();
