@@ -66,19 +66,17 @@ public class PageST2A implements Handler {
 
         // Add Div for page Content
         html = html + "<div class='content'>";
-        html = html + "<h2>Comparison by Year</h2>";
-        html = html + "<form action='/page2B.html' method='post'>";
+        html = html + "<h2>Yearly comparison by Countries</h2>";
+        html = html + "<form action='/page2A.html' method='post'>";
 
-
+        JDBCConnection jdbc = new JDBCConnection();
+        ArrayList<Integer> years = jdbc.getYear();
+        ArrayList<String> country = jdbc.getCountryName();
 
         // Add HTML for the page content
         html = html + "   <div class='form-group'>";
         html = html + "      <label for='startyear_drop'>Select the start year:</label>";
         html = html + "      <select id='startyear_drop' name='startyear_drop'>";
-        
-        JDBCConnection jdbc = new JDBCConnection();
-        ArrayList<Integer> years = jdbc.getYear();
-        ArrayList<String> group = jdbc.getFoodGroup();
         
         for (int year : years) {
             html = html + " <option>" + year + "</option>";
@@ -97,21 +95,23 @@ public class PageST2A implements Handler {
         html = html + "   </div>";
 
         html = html + "   <div class='form-group'>";
-        html = html + "      <label for='foodgroup_drop'>Select your Food Group:</label>";
-        html = html + "      <select id='foodgroup_drop' name='foodgroup_drop' multiple>";
+        html = html + "      <label for='countryname_drop'>Select Country:</label>";
+        html = html + "      <select id='countryname_drop' name='countryname_drop' multiple>";
                 
-        for (String foodGroup1 : group) {
-            html = html + " <option>" + foodGroup1 + "</option>";
+        for (String countryName : country) {
+            html = html + " <option>" + countryName + "</option>";
         }
         html = html + "</select>"; 
         html = html + "</div>";
 
         html = html + "   <div class='form-group'>";
-        html = html + "      <label for='column_drop'>Select which column(s) to add:</label>";
+        html = html + "      <label for='column_drop'>Select which column(s) to show:</label>";
         html = html + "      <select id='column_drop' name='column_drop' multiple>";
                 
+            html = html + " <option>" + "Country" + "</option>";
+            html = html + " <option>" + "Food" + "</option>";
+            html = html + " <option>" + "Supply" + "</option>";
             html = html + " <option>" + "Activity" + "</option>";
-            html = html + " <option>" + "Stage" + "</option>";
             html = html + " <option>" + "Cause" + "</option>";
         html = html + "</select>"; 
         html = html + "</div>";
@@ -132,14 +132,14 @@ public class PageST2A implements Handler {
 
         String startYear_drop = context.formParam("startyear_drop");
         String endYear_drop = context.formParam("endyear_drop");
-        List<String> foodGroup_drop = context.formParams("foodgroup_drop");
+        List<String> countryname_drop = context.formParams("countryname_drop");
         List<String> preference = context.formParams("column_drop");
         // if (startYear_drop == null || endYear_drop == null || activity_drop == null ||
         // causeOfLoss_drop == null || foodGroup_drop == null || stage_drop == null ) {
         //     html = html + "<h2><i>No Results to show for dropbox</i></h2>";
         // }
         // else {
-            html = html + outputData(startYear_drop, endYear_drop, foodGroup_drop, preference);
+            html = html + outputData(startYear_drop, endYear_drop, countryname_drop, preference);
             // , activity_drop, foodGroup_drop, causeOfLoss_drop, stage_drop
         // }
 
@@ -161,56 +161,6 @@ public class PageST2A implements Handler {
         // DO NOT MODIFY THIS
         // Makes Javalin render the webpage
         context.html(html);
-    }
-
-
-    public ArrayList<Integer> getYear() {
-        ArrayList<Integer> years = new ArrayList<Integer>();
-
-        // Setup the variable for the JDBC connection
-        Connection connection = null;
-
-        try {
-            // Connect to JDBC data base
-            connection = DriverManager.getConnection(JDBCConnection.DATABASE);
-
-            // Prepare a new SQL Query & Set a timeout
-            Statement statement = connection.createStatement();
-            statement.setQueryTimeout(30);
-
-            // The Query
-            String query = "SELECT year FROM Date;";
-            System.out.println(query);
-
-            // Get Result
-            ResultSet results = statement.executeQuery(query);
-
-            // Process all of the results
-            while (results.next()) {
-                int year = results.getInt("year");
-
-                years.add(year);
-            }
-
-            // Close the statement because we are done with it
-            statement.close();
-        } catch (SQLException e) {
-            // If there is an error, lets just pring the error
-            System.err.println(e.getMessage());
-        } finally {
-            // Safety code to cleanup
-            try {
-                if (connection != null) {
-                    connection.close();
-                }
-            } catch (SQLException e) {
-                // connection close failed.
-                System.err.println(e.getMessage());
-            }
-        }
-
-        // Finally we return all of the movies
-        return years;
     }
 
     public ArrayList<String> getFoodGroup() {
@@ -364,29 +314,7 @@ public class PageST2A implements Handler {
                     }
                     details = details + "<td>" + selected1 + "</td>";
                 }
-                details = details + "<td>" + Math.round(results.getDouble("loss"))  + "%</td> </tr>"
-                
-                ;
-
-            // if (activity.equals("")){
-            //     activity = "No activity";
-
-            // }
-            // if (causeOfLoss.equals("")){
-            //     causeOfLoss = "No cause";
-            // }
-            // if (stage.equals("")){
-            //     stage = "No stage";
-            // }
-
-            
-
-            // String details = "<tr>" + 
-            // "<td>" + group + "</td>" +
-            // "<td>" + activity + "</td>" +
-            // "<td>" + causeOfLoss + "</td>" +
-            // "<td>" + stage + "</td>" +
-            // "<td>" + lossPerc + "</td> </tr>";
+                details = details + "<td>" + Math.round(results.getDouble("loss"))  + "%</td> </tr>";
 
             diff.add(details);
             }
@@ -411,25 +339,3 @@ public class PageST2A implements Handler {
         return diff;
     }
 }
-
-
-//         // Close Content div
-//         html = html + "</div>";
-
-//         // Footer
-//         html = html + """
-//             <div class='footer'>
-//                 <p>COSC2803 - Studio Project Starter Code (Apr24)</p>
-//             </div>
-//         """;
-
-//         // Finish the HTML webpage
-//         html = html + "</body>" + "</html>";
-        
-
-//         // DO NOT MODIFY THIS
-//         // Makes Javalin render the webpage
-//         context.html(html);
-//     }
-
-// }
