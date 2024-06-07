@@ -71,13 +71,23 @@ public class PageMission implements Handler {
         // Add HTML for the page content
         html = html + """
             <p>Our aim is to reduce food loss around the world as it is a major problem worldwide, affecting
-            many people. According to OzHarvest, there is enough food that is made that can nourish 
-            the entire world. Where one third of all food that is made is wasted. This is why we want to educate
+            many people. According to <b>OzHarvest</b>, there is enough food that is made that can nourish 
+            the entire world! Where one third of all food that is made is wasted. This is why we want to educate
             users on our website about this issue. Our website provides data of all ranges about the issue
             of food loss and will make people know how exactly food loss is happening. We aim to inspire our
-            users to task action against this issue by becoming more informed about the problem, itself.</p>
+            users to take action against this issue by becoming more informed about the problem, itself. We believe
+            this will be achieveable through the data that we provide to our users. We are trying our best to 
+            tackle this issue in the best way that we can, by inspiring individuals! We hope that others will
+            also be motivated to step forward and combat/fight against this issue. Even the smallest of actions can have a 
+            huge impact!</p><br></br><br></br>
             """;
-        html = html + "<h2> Steps on how to use the website </h2>";
+
+            html = html + "<div class= 'worldmap'>" +
+                    "<div class = 'image'> <img class = 'map' src = worldmap.jpg width = '400' height = '200'> </div>" +
+                "</div>";
+            html = html + "<br></br><br></br>";
+
+        html = html + "<br></br><h2> Steps on how to use the website </h2>";
         html = html + """
                 <ol>
                 <li> Access any page through the elements on the Navigation bar </li>
@@ -87,10 +97,17 @@ public class PageMission implements Handler {
                 to analyse and read </li>
                 <li> Please select a relevant search which matches the parametre type (such as
                 country for a country and etc) </li>
-                <li> For advanced features such as sorting and from highest to smallest similarity, you
+                <li> For advanced features such as sorting, you
                 just need to rely on the arrow on the dropdown list to implement these features.</li>
-                </ol>
+                <li> Make sure to enter and select all fields on the website, to be able to access the food
+                loss data, otherwise error messages will come.</li>
+                <li> The data will be presented in tables, where each choice that you enter, will be clearly visible 
+                unless the data is not available.
+                </ol><br></br>
                 """;
+
+
+
         JDBCConnection jdbc = new JDBCConnection();
         ArrayList<Student> student1234 = jdbc.getStudent();
         html = html + "<br><p><b>Authors</b>:<br> ";

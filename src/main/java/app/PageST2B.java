@@ -137,14 +137,20 @@ public class PageST2B implements Handler {
         List<String> foodGroup_drop = context.formParams("foodgroup_drop");
         List<String> preference = context.formParams("column_drop");
         String order_drop = context.formParam("order_drop");
-        // if (startYear_drop == null || endYear_drop == null || activity_drop == null ||
-        // causeOfLoss_drop == null || foodGroup_drop == null || stage_drop == null ) {
-        //     html = html + "<h2><i>No Results to show for dropbox</i></h2>";
-        // }
-        // else {
-            html = html + outputData(startYear_drop, endYear_drop, foodGroup_drop, preference);
-            // , activity_drop, foodGroup_drop, causeOfLoss_drop, stage_drop
-        // }
+
+        if (startYear_drop != null && endYear_drop != null && !foodGroup_drop.isEmpty() && !preference.isEmpty()) {
+           if (Integer.valueOf(startYear_drop) < Integer.valueOf(endYear_drop)) {
+              html = html + outputData(startYear_drop, endYear_drop, foodGroup_drop, preference, order_drop);
+           }
+           else {
+            html = html + "<h3><b>Select valid years (make sure end year is bigger than start year)</b></h3>";
+           }
+        }
+        else {
+            html = html + "<h3><b>Please fill in all fields</b></h3>";
+        }
+        
+            
 
         // Close Content div
         html = html + "</div>";
@@ -266,14 +272,14 @@ public class PageST2B implements Handler {
     }
 
 
-    public String outputData (String start, String end, List<String> group, List<String> preference) {
+    public String outputData (String start, String end, List<String> group, List<String> preference, String order) {
         String html = "";
         html = html + "<h2> Loss Percent Analysis </h2>";
 
-        ArrayList<String> lossPercentageDiff = getDiff(start, end, group, preference);
+        ArrayList<String> lossPercentageDiff = getDiff(start, end, group, preference, order);
 
         if(lossPercentageDiff.isEmpty()) {
-            html = html + "<p> No data is available </p>";
+            html = html + "<h3> <b>No data is available for your selections or you haven't selected all fields<b></h3>";
         }
         else {
 
@@ -299,7 +305,7 @@ public class PageST2B implements Handler {
     }
 
 
-    public ArrayList<String> getDiff(String start, String end, List<String> foodGroup, List<String> preference) {
+    public ArrayList<String> getDiff(String start, String end, List<String> foodGroup, List<String> preference, String order) {
         ArrayList<String> diff = new ArrayList<String>();
 
         // Setup the variable for the JDBC connection
@@ -312,8 +318,8 @@ public class PageST2B implements Handler {
             // Prepare a new SQL Query & Set a timeout
             Statement statement = connection.createStatement();
             statement.setQueryTimeout(30);
-            int i;
             // The Query
+            if (order.equals("Ascending")) {
             for (String group : foodGroup) {
             String query = "SELECT" + " start.foodgroupName";
 
@@ -329,9 +335,10 @@ public class PageST2B implements Handler {
             }
             query = query + "AVG(lossPercentage) AS startaverageloss FROM foodgroup AS f " +
             " JOIN FOODLOSSDATA AS f1 ON f.foodgroupcpc = f1.cpcCodeFoodGroup " +
-            " WHERE f1.YEAR = " + start + " AND foodgroupname = '" + group + "'" +
+            " WHERE f1.YEAR = " + start +
             " GROUP BY foodgroupname";
            
+            // " AND foodgroupname = '" + group + "'" +
             for (String selected : preference) {
                 query = query + " , " + selected;
             }
@@ -346,14 +353,17 @@ public class PageST2B implements Handler {
 
             query = query + ", AVG(lossPercentage) AS endaverageloss FROM foodgroup AS f " +
             "JOIN FOODLOSSDATA AS f1 ON f.foodgroupcpc = f1.cpcCodeFoodGroup " +
-            " WHERE f1.YEAR = " + end + " AND foodgroupname = '" + group  + "'" +
+            " WHERE f1.YEAR = " + end +
             " GROUP BY foodgroupname";
 
+            // " AND foodgroupname = '" + group  + "'" +
             for (String selected : preference) {
                 query = query + ", " + selected;
             }
             query = query + ") AS ends " +
-            "ON start.foodgroupname = ends.foodgroupname";
+            "ON start.foodgroupname = ends.foodgroupname" + 
+            " ORDER BY loss ASC";
+
 
 
         
@@ -387,11 +397,85 @@ public class PageST2B implements Handler {
                 }
                 }
                 
-            // MAKE SURE TO DO IF END YEAR < START YEAR AND TO ALO GET RID OF 2023 AND 2024
-            ///////////////////////////////////
-            /////////////////
-
-            
+            }
+            else if (order.equals("Descending")) {
+                for (String group : foodGroup) {
+                    String query = "SELECT" + " start.foodgroupName";
+        
+                    for (String selected : preference) {
+                        query = query + ", start." + selected;
+                    }
+        
+                    query = query + " , ((ends.endaverageloss - start.startaverageloss)/start.startaverageloss * 100) AS loss FROM (";
+                    
+                    query = query + "SELECT DISTINCT foodgroupname, ";
+                    for (String selected : preference) {
+                        query = query + selected + ", ";
+                    }
+                    query = query + "AVG(lossPercentage) AS startaverageloss FROM foodgroup AS f " +
+                    " JOIN FOODLOSSDATA AS f1 ON f.foodgroupcpc = f1.cpcCodeFoodGroup " +
+                    " WHERE f1.YEAR = " + start +
+                    " GROUP BY foodgroupname";
+                   
+                    // " AND foodgroupname = '" + group + "'" +
+                    for (String selected : preference) {
+                        query = query + " , " + selected;
+                    }
+                    
+                    query = query + ") AS start JOIN (";
+                    
+                    query = query + "SELECT DISTINCT foodgroupname";
+        
+                    for (String selected : preference) {
+                        query = query + " , " + selected;
+                    }
+        
+                    query = query + ", AVG(lossPercentage) AS endaverageloss FROM foodgroup AS f " +
+                    "JOIN FOODLOSSDATA AS f1 ON f.foodgroupcpc = f1.cpcCodeFoodGroup " +
+                    " WHERE f1.YEAR = " + end +
+                    " GROUP BY foodgroupname";
+        
+                    // " AND foodgroupname = '" + group  + "'" +
+                    for (String selected : preference) {
+                        query = query + ", " + selected;
+                    }
+                    query = query + ") AS ends " +
+                    "ON start.foodgroupname = ends.foodgroupname" + 
+                    " ORDER BY loss DESC";
+        
+        
+        
+                
+                    System.out.println(query);
+        
+                    // Get Result
+                    ResultSet results = statement.executeQuery(query);
+        
+                    boolean hasInfo = false;
+        
+                    // Process all of the results
+                    while (results.next()) {
+                        hasInfo = true;
+                        String details = "<tr>" +
+                        "<td>" + results.getString("foodGroupName") + "</td>";
+                        for (String selected : preference) {
+                            String selected1 = results.getString(selected);
+                            if (selected1.equals("")) {
+                                selected1 = "No " + selected;
+                            }
+                            details = details + "<td>" + selected1 + "</td>";
+                        }
+                        details = details + "<td>" + Math.round(results.getDouble("loss"))  + "%</td> </tr>";
+        
+                    diff.add(details);
+                        }
+        
+                        if (hasInfo == false) {
+                            String details1 = "<tr><td>No data is available for " + group;
+                            diff.add(details1);
+                        }
+                        }
+            }
             // Close the statement because we are done with it
             statement.close();
         } catch (SQLException e) {
