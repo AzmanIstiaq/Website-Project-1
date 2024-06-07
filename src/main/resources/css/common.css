@@ -81,13 +81,13 @@ img.top-image {
   flex: 40%;
   padding: 20px;
   color: black;
-  background-color: rgb(224, 212, 212);
  }
  
  .personas {
   flex: 60%;
   padding: 20px; 
   color: black;
+  background-color: rgb(224, 212, 212);
  }
 
  .combined {

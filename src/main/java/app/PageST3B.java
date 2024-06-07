@@ -115,11 +115,11 @@ public class PageST3B implements Handler {
             html = html + outputRecord(commodity_drop, sim_drop, number_text);
             }
             else if ((Integer.valueOf(number_text) > 20 || Integer.valueOf(number_text) < 0)){
-            html = html + "<p>Select an appropriate amount of groups (0 - 20)</p>";
+            html = html + "<h3>Select an appropriate amount of groups (0 - 20)</h3>";
             }
         }
         else {
-            html = html + "<p>Please fill in all fields</p>";
+            html = html + "<h3>Please fill in all fields</h3>";
         }
 
 
@@ -226,14 +226,24 @@ public class PageST3B implements Handler {
 
             // Get Result
             ResultSet results = statement.executeQuery(query);
-
+            int counter = 0;
             // Process all of the results
             while (results.next()) {
+                ++counter;
+                if (counter == 1) {
                 String record1 = "<tr>" +
-                "<td>" + results.getString("foodGroupName") + "</td>" +
+                "<td><b>Your selected food commodity's (" + commodity + "'s) food group: </b>" + results.getString("foodGroupName") + "</td>" +
+                "<td>" + results.getDouble("max2") + "%</td>" +
+                "<td><b>(By default has a 0 similarity score) </b>" + Math.round(results.getDouble("sim")) + "</td>";
+                record.add(record1);
+                }
+                else {
+                 String record1 = "<tr>" +
+                "<td><b>Food group for comparison: </b>" + results.getString("foodGroupName") + "</td>" +
                 "<td>" + results.getDouble("max2") + "%</td>" +
                 "<td>" + Math.round(results.getDouble("sim")) + "</td>";
-                record.add(record1);
+                record.add(record1);   
+                }
             }
         }
         else if (sim.equals("The lowest percentage of food loss/waste product")) {
@@ -270,14 +280,24 @@ public class PageST3B implements Handler {
 
             // Get Result
             ResultSet results = statement.executeQuery(query);
-
+        int counter = 0;
             // Process all of the results
             while (results.next()) {
+                ++counter;
+                if (counter == 1) {
                 String record1 = "<tr>" +
-                "<td>" + results.getString("foodGroupName") + "</td>" +
+                "<td><b>Your selected food commodity's (" + commodity + "'s) food group: </b>" + results.getString("foodGroupName") + "</td>" +
+                "<td>" + results.getDouble("low2") + "%</td>" +
+                "<td> <b>(By default has a 0 similarity score) </b>" + Math.round(results.getDouble("sim")) + "</td>";
+                record.add(record1);
+                }
+                else {
+                 String record1 = "<tr>" +
+                "<td><b>Food group for comparison: </b>" + results.getString("foodGroupName") + "</td>" +
                 "<td>" + results.getDouble("low2") + "%</td>" +
                 "<td>" + Math.round(results.getDouble("sim")) + "</td>";
-                record.add(record1);
+                record.add(record1);   
+                }
             }
         }
         else if (sim.equals("The ratio of food loss to food waste")) {
@@ -313,14 +333,24 @@ public class PageST3B implements Handler {
 
             // Get Result
             ResultSet results = statement.executeQuery(query);
-
+            int counter = 0;
             // Process all of the results
             while (results.next()) {
+                ++counter;
+                if (counter == 1) {
                 String record1 = "<tr>" +
-                "<td>" + results.getString("foodGroupName") + "</td>" +
+                "<td><b>Your selected food commodity's (" + commodity + "'s) food group: </b>" + results.getString("foodGroupName") + "</td>" +
+                "<td>" + results.getDouble("avg2") + "%</td>" +
+                "<td> <b>(By default has a 0 similarity score) </b>" + Math.round(results.getDouble("sim")) + "</td>";
+                record.add(record1);
+                }
+                else {
+                 String record1 = "<tr>" +
+                "<td><b>Food group for comparison: </b>" + results.getString("foodGroupName") + "</td>" +
                 "<td>" + results.getDouble("avg2") + "%</td>" +
                 "<td>" + Math.round(results.getDouble("sim")) + "</td>";
-                record.add(record1);
+                record.add(record1);   
+                }
             }
         }
             // Close the statement because we are done with it

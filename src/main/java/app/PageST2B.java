@@ -146,6 +146,9 @@ public class PageST2B implements Handler {
             html = html + "<h3><b>Select valid years (make sure end year is bigger than start year)</b></h3>";
            }
         }
+        else {
+            html = html + "<h3><b>Please fill in all fields</b></h3>";
+        }
         
             
 
@@ -315,7 +318,6 @@ public class PageST2B implements Handler {
             // Prepare a new SQL Query & Set a timeout
             Statement statement = connection.createStatement();
             statement.setQueryTimeout(30);
-            int i;
             // The Query
             for (String group : foodGroup) {
             String query = "SELECT" + " start.foodgroupName";
