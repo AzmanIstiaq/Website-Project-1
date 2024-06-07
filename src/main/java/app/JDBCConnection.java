@@ -548,6 +548,7 @@ public class JDBCConnection {
         return minYear;
     }
 
+    
     public ArrayList<Integer> getMaxFoodLoss() {
         ArrayList<Integer> maxFoodLoss = new ArrayList<Integer>();
 

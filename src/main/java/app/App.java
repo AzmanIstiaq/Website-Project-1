@@ -54,5 +54,4 @@ public class App {
         app.post(PageST3A.URL, new PageST3A());
         app.post(PageST3B.URL, new PageST3B());
     }
-
 }
