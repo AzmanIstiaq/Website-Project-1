@@ -212,77 +212,65 @@ public class PageST2A implements Handler {
     
 
 
-    public ArrayList<String> getDiff(String start, String end, List<String> foodGroup, List<String> preference, String order) {
+    public ArrayList<String> getDiff(String start, String end, List<String> countries, List<String> preference, String order) {
         ArrayList<String> diff = new ArrayList<>();
     
         // Setup the variable for the JDBC connection
         Connection connection = null;
     
         try {
-            // Connect to JDBC data base
+            // Connect to JDBC database
             connection = DriverManager.getConnection(JDBCConnection.DATABASE);
     
             // Prepare a new SQL Query & Set a timeout
             Statement statement = connection.createStatement();
             statement.setQueryTimeout(30);
     
-            for (String group : foodGroup) {
-                // Properly quote the food group name to prevent SQL injection
-                String quotedGroup = group.replace("'", "''");
+            for (String country : countries) {
+                // Properly quote the country name to prevent SQL injection
+                String quotedCountry = country.replace("'", "''");
     
                 // Construct the base query
-                String query = "SELECT c.countryName, AVG(IFNULL(cld_start.lossPercentage, 0)) AS avgStartLoss, AVG(IFNULL(cld_end.lossPercentage, 0)) AS avgEndLoss, " +
-                               "(AVG(IFNULL(cld_end.lossPercentage, 0)) - AVG(IFNULL(cld_start.lossPercentage, 0))) AS lossChange";
+                String selectColumns = "c.countryName, AVG(IFNULL(cld_start.lossPercentage, 0)) AS avgStartLoss, AVG(IFNULL(cld_end.lossPercentage, 0)) AS avgEndLoss, (AVG(IFNULL(cld_end.lossPercentage, 0)) - AVG(IFNULL(cld_start.lossPercentage, 0))) AS lossChange";
+                String joinConditions = "FROM Country c " +
+                                        "JOIN Has h ON c.m49Code = h.m49Code " +
+                                        "JOIN Commodity cm ON h.cpcCode = cm.cpcCode " +
+                                        "LEFT JOIN CountryLossData cld_start ON c.m49Code = cld_start.m49code AND cld_start.year = " + start + " " +
+                                        "LEFT JOIN CountryLossData cld_end ON c.m49Code = cld_end.m49code AND cld_end.year = " + end;
+                String whereConditions = "WHERE c.countryName = '" + quotedCountry + "'";
+                String groupBy = "GROUP BY c.countryName";
     
                 if (preference.contains("Commodity")) {
-                    query += ", cm.commodityName";
+                    selectColumns += ", cm.commodityName";
+                    groupBy += ", cm.commodityName";
                 }
                 if (preference.contains("Activity")) {
-                    query += ", IFNULL(cld_start.activity, 'No Activity') AS activity";
+                    selectColumns += ", IFNULL(cld_start.activity, 'No Activity') AS activity";
+                    groupBy += ", cld_start.activity";
                 }
                 if (preference.contains("Supply Stage")) {
-                    query += ", IFNULL(cld_start.supplyStage, 'No data') AS supplyStage";
+                    selectColumns += ", IFNULL(cld_start.supplyStage, 'No data') AS supplyStage";
+                    groupBy += ", cld_start.supplyStage";
                 }
                 if (preference.contains("Cause of Loss")) {
-                    query += ", IFNULL(cld_start.causeOfLoss, 'No data') AS causeOfLoss";
+                    selectColumns += ", IFNULL(cld_start.causeOfLoss, 'No data') AS causeOfLoss";
+                    groupBy += ", cld_start.causeOfLoss";
                 }
     
-                query += " FROM Country c " +
-                         "JOIN Has h ON c.m49Code = h.m49Code " +
-                         "JOIN Commodity cm ON h.cpcCode = cm.cpcCode " +
-                         "LEFT JOIN CountryLossData cld_start ON c.m49Code = cld_start.m49code AND cld_start.year = " + start + " " +
-                         "LEFT JOIN CountryLossData cld_end ON c.m49Code = cld_end.m49code AND cld_end.year = " + end + " " +
-                         "WHERE cm.commodityName = '" + quotedGroup + "' " +
-                         "GROUP BY c.countryName";
-    
-                if (preference.contains("Commodity")) {
-                    query += ", cm.commodityName";
-                }
-                if (preference.contains("Activity")) {
-                    query += ", cld_start.activity";
-                }
-                if (preference.contains("Supply Stage")) {
-                    query += ", cld_start.supplyStage";
-                }
-                if (preference.contains("Cause of Loss")) {
-                    query += ", cld_start.causeOfLoss";
-                }
-    
-                query += " ORDER BY lossChange " + (order.equalsIgnoreCase("Descending") ? "DESC" : "ASC");
+                String query = "SELECT " + selectColumns + " " + joinConditions + " " + whereConditions + " " + groupBy + " ORDER BY lossChange " + (order.equalsIgnoreCase("Descending") ? "DESC" : "ASC");
     
                 System.out.println("Executing query: " + query);
     
                 // Get Result
                 ResultSet results = statement.executeQuery(query);
     
-                boolean hasInfo = false;
-    
                 // Process all of the results
                 while (results.next()) {
-                    hasInfo = true;
                     String details = "<tr>" +
                                      "<td>" + results.getString("countryName") + "</td>" +
+                                     "<td>" + start + "</td>" +
                                      "<td>" + (results.getString("avgStartLoss") == null ? "No data for " + start : results.getString("avgStartLoss")) + "</td>" +
+                                     "<td>" + end + "</td>" +
                                      "<td>" + (results.getString("avgEndLoss") == null ? "No data for " + end : results.getString("avgEndLoss")) + "</td>" +
                                      "<td>" + (results.getString("avgStartLoss") == null || results.getString("avgEndLoss") == null ? "N/A" : results.getDouble("lossChange")) + "</td>";
     
@@ -290,22 +278,17 @@ public class PageST2A implements Handler {
                         details += "<td>" + (results.getString("commodityName") == null ? "No Commodity" : results.getString("commodityName")) + "</td>";
                     }
                     if (preference.contains("Activity")) {
-                        details += "<td>" + (results.getString("activity") == null ? "No Activity" : results.getString("activity")) + "</td>";
+                        details += "<td>" + results.getString("activity") + "</td>";
                     }
                     if (preference.contains("Supply Stage")) {
-                        details += "<td>" + (results.getString("supplyStage") == null ? "No data" : results.getString("supplyStage")) + "</td>";
+                        details += "<td>" + results.getString("supplyStage") + "</td>";
                     }
                     if (preference.contains("Cause of Loss")) {
-                        details += "<td>" + (results.getString("causeOfLoss") == null ? "No data" : results.getString("causeOfLoss")) + "</td>";
+                        details += "<td>" + results.getString("causeOfLoss") + "</td>";
                     }
     
                     details += "</tr>";
                     diff.add(details);
-                }
-    
-                if (hasInfo) {
-                    String details1 = "<tr><td>No data is available for " + group;
-                            diff.add(details1);
                 }
             }
     
@@ -328,4 +311,5 @@ public class PageST2A implements Handler {
     
         return diff;
     }
+    
 }
