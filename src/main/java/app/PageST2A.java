@@ -1,7 +1,9 @@
 package app;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
@@ -66,19 +68,17 @@ public class PageST2A implements Handler {
 
         // Add Div for page Content
         html = html + "<div class='content'>";
-        html = html + "<h2>Comparison by Year</h2>";
-        html = html + "<form action='/page2B.html' method='post'>";
+        html = html + "<h2>Yearly comparison by Countries</h2>";
+        html = html + "<form action='/page2A.html' method='post'>";
 
-
+        JDBCConnection jdbc = new JDBCConnection();
+        ArrayList<Integer> years = jdbc.getYear();
+        ArrayList<String> country = jdbc.getCountryName();
 
         // Add HTML for the page content
         html = html + "   <div class='form-group'>";
         html = html + "      <label for='startyear_drop'>Select the start year:</label>";
         html = html + "      <select id='startyear_drop' name='startyear_drop'>";
-        
-        JDBCConnection jdbc = new JDBCConnection();
-        ArrayList<Integer> years = jdbc.getYear();
-        ArrayList<String> group = jdbc.getFoodGroup();
         
         for (int year : years) {
             html = html + " <option>" + year + "</option>";
@@ -97,22 +97,23 @@ public class PageST2A implements Handler {
         html = html + "   </div>";
 
         html = html + "   <div class='form-group'>";
-        html = html + "      <label for='foodgroup_drop'>Select your Food Group:</label>";
-        html = html + "      <select id='foodgroup_drop' name='foodgroup_drop' multiple>";
+        html = html + "      <label for='countryname_drop'>Select Country:</label>";
+        html = html + "      <select id='countryname_drop' name='countryname_drop' multiple>";
                 
-        for (String foodGroup1 : group) {
-            html = html + " <option>" + foodGroup1 + "</option>";
+        for (String countryName : country) {
+            html = html + " <option>" + countryName + "</option>";
         }
         html = html + "</select>"; 
         html = html + "</div>";
 
         html = html + "   <div class='form-group'>";
-        html = html + "      <label for='column_drop'>Select which column(s) to add:</label>";
+        html = html + "      <label for='column_drop'>Select which column(s) to show:</label>";
         html = html + "      <select id='column_drop' name='column_drop' multiple>";
                 
-            html = html + " <option>" + "Activity" + "</option>";
-            html = html + " <option>" + "Stage" + "</option>";
-            html = html + " <option>" + "Cause" + "</option>";
+        html = html + " <option>" + "Commodity" + "</option>";
+        html = html + " <option>" + "Activity" + "</option>";
+        html = html + " <option>" + "Food Supply Stage" + "</option>";
+        html = html + " <option>" + "Cause of Loss" + "</option>";
         html = html + "</select>"; 
         html = html + "</div>";
 
@@ -132,16 +133,21 @@ public class PageST2A implements Handler {
 
         String startYear_drop = context.formParam("startyear_drop");
         String endYear_drop = context.formParam("endyear_drop");
-        List<String> foodGroup_drop = context.formParams("foodgroup_drop");
+        List<String> countryname_drop = context.formParams("countryname_drop");
         List<String> preference = context.formParams("column_drop");
-        // if (startYear_drop == null || endYear_drop == null || activity_drop == null ||
-        // causeOfLoss_drop == null || foodGroup_drop == null || stage_drop == null ) {
-        //     html = html + "<h2><i>No Results to show for dropbox</i></h2>";
-        // }
-        // else {
-            html = html + outputData(startYear_drop, endYear_drop, foodGroup_drop, preference);
-            // , activity_drop, foodGroup_drop, causeOfLoss_drop, stage_drop
-        // }
+        String order_drop = context.formParam("order_drop");
+       
+        if (startYear_drop != null && endYear_drop != null && !countryname_drop.isEmpty() && !preference.isEmpty()) {
+            if (Integer.valueOf(startYear_drop) < Integer.valueOf(endYear_drop)) {
+               html = html + outputData(startYear_drop, endYear_drop, countryname_drop, preference, order_drop);
+            }
+            else {
+             html = html + "<h3><b>Select valid years (make sure end year is bigger than start year)</b></h3>";
+            }
+         }
+         else {
+             html = html + "<h3><b>Please fill in all fields</b></h3>";
+         }
 
         // Close Content div
         html = html + "</div>";
@@ -163,238 +169,150 @@ public class PageST2A implements Handler {
         context.html(html);
     }
 
+    public String outputData(String start, String end, List<String> countries, List<String> preference, String order) {
+        String html = "<h2> Loss Percent Analysis </h2>";
+    
+        ArrayList<String> lossPercentageDiff = getDiff(start, end, countries, preference, order);
+    
+        if (lossPercentageDiff.isEmpty()) {
+            html += "<h3><b>No data is available for your selections or you haven't selected all fields</b></h3>";
+        } else {
+            html += "<table><tr>" +
+                    "<th>Country</th>" +
+                    "<th>Start Year</th>" +
+                    "<th>Start Loss Percentage</th>" +
+                    "<th>End Year</th>" +
+                    "<th>End Loss Percentage</th>" +
+                    "<th>Loss Change</th>";
 
-    public ArrayList<Integer> getYear() {
-        ArrayList<Integer> years = new ArrayList<Integer>();
-
-        // Setup the variable for the JDBC connection
-        Connection connection = null;
-
-        try {
-            // Connect to JDBC data base
-            connection = DriverManager.getConnection(JDBCConnection.DATABASE);
-
-            // Prepare a new SQL Query & Set a timeout
-            Statement statement = connection.createStatement();
-            statement.setQueryTimeout(30);
-
-            // The Query
-            String query = "SELECT year FROM Date;";
-            System.out.println(query);
-
-            // Get Result
-            ResultSet results = statement.executeQuery(query);
-
-            // Process all of the results
-            while (results.next()) {
-                int year = results.getInt("year");
-
-                years.add(year);
+            if (preference.contains("Commodity")) {
+                html += "<th>Commodity</th>";
+            }    
+            if (preference.contains("Activity")) {
+                html += "<th>Activity</th>";
             }
-
-            // Close the statement because we are done with it
-            statement.close();
-        } catch (SQLException e) {
-            // If there is an error, lets just pring the error
-            System.err.println(e.getMessage());
-        } finally {
-            // Safety code to cleanup
-            try {
-                if (connection != null) {
-                    connection.close();
-                }
-            } catch (SQLException e) {
-                // connection close failed.
-                System.err.println(e.getMessage());
+            if (preference.contains("Food Supply Stage")) {
+                html += "<th>Supply Stage</th>";
             }
-        }
-
-        // Finally we return all of the movies
-        return years;
-    }
-
-    public ArrayList<String> getFoodGroup() {
-        ArrayList<String> foodGroup = new ArrayList<String>();
-
-        // Setup the variable for the JDBC connection
-        Connection connection = null;
-
-        try {
-            // Connect to JDBC data base
-            connection = DriverManager.getConnection(JDBCConnection.DATABASE);
-
-            // Prepare a new SQL Query & Set a timeout
-            Statement statement = connection.createStatement();
-            statement.setQueryTimeout(30);
-
-            // The Query
-            String query = "SELECT commodityName FROM COMMODITY WHERE cpcCode IN (11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 29, 32, 211, 212, 213, 214, 215, 216, 217, 218, 219, 221, 222, 223, 231, 232, 233, 234, 235, 236, 237, 239, 241, 242, 243, 244, 250, 261);";
-            System.out.println(query);
-
-            // Get Result
-            ResultSet results = statement.executeQuery(query);
-
-            // Process all of the results
-            while (results.next()) {
-                String group = results.getString("commodityName");
-
-                foodGroup.add(group);
+            if (preference.contains("Cause of Loss")) {
+                html += "<th>Cause of Loss</th>";
             }
-
-            // Close the statement because we are done with it
-            statement.close();
-        } catch (SQLException e) {
-            // If there is an error, lets just pring the error
-            System.err.println(e.getMessage());
-        } finally {
-            // Safety code to cleanup
-            try {
-                if (connection != null) {
-                    connection.close();
-                }
-            } catch (SQLException e) {
-                // connection close failed.
-                System.err.println(e.getMessage());
+    
+            html += "</tr>";
+    
+            for (String info : lossPercentageDiff) {
+                html += info;
             }
+    
+            html += "</table>";
         }
-
-        // Finally we return all of the movies
-        return foodGroup;
-    }
-
-
-    public String outputData (String start, String end, List<String> group, List<String> preference) {
-        String html = "";
-        html = html + "<h2> Loss Percent values </h2>";
-
-        ArrayList<String> lossPercentageDiff = getDiff(start, end, group, preference);
-
-        if(lossPercentageDiff.isEmpty()) {
-            html = html + "<p> No data is available </p>";
-        }
-        else {
-
-        html = html + "<table><tr>" +
-        "<th>Food group</th>";
-        for (String selected : preference) {
-            html = html + "<th>" + selected + "</th>";
-        }
-        html = html +"<th>Loss difference</th></tr>";
-
-        for (String info : lossPercentageDiff) {
-            html = html + info;
-        }
-
-        html = html + "</table>";
-    }  
-
+    
         return html;
     }
+    
 
 
-    public ArrayList<String> getDiff(String start, String end, List<String> foodGroup, List<String> preference) {
-        ArrayList<String> diff = new ArrayList<String>();
-
+    public ArrayList<String> getDiff(String start, String end, List<String> foodGroup, List<String> preference, String order) {
+        ArrayList<String> diff = new ArrayList<>();
+    
         // Setup the variable for the JDBC connection
         Connection connection = null;
-
+    
         try {
             // Connect to JDBC data base
             connection = DriverManager.getConnection(JDBCConnection.DATABASE);
-
+    
             // Prepare a new SQL Query & Set a timeout
             Statement statement = connection.createStatement();
             statement.setQueryTimeout(30);
-            int i;
-            // The Query
-            for (i = 0; i < foodGroup.size(); ++i) {
-            String query = "SELECT" + " start.commodityName";
-
-            for (String selected : preference) {
-                query = query + ", start." + selected;
-            }
-
-            query = query + " , ((ends.endaverageloss - start.startaverageloss)/start.startaverageloss * 100) AS loss FROM (";
-            
-            query = query + "SELECT DISTINCT commodityName, ";
-            for (String selected : preference) {
-                query = query + selected + ", ";
-            }
-            query = query + "AVG(lossPercentage) AS startaverageloss FROM commodity AS c " +
-            " JOIN FOODLOSSDATA AS f ON c.cpcCode = f.cpcCodeFoodGroup " +
-            " WHERE f.YEAR = " + start + " AND commodityName = '" + foodGroup.get(i) + "'" +
-            " GROUP BY commodityName";
-            for (String selected : preference) {
-                query = query + " , " + selected;
-            }
-            
-            query = query + ") AS start JOIN (";
-            
-            query = query + "SELECT DISTINCT commodityName";
-
-            for (String selected : preference) {
-                query = query + " , " + selected;
-            }
-
-            query = query + ", AVG(lossPercentage) AS endaverageloss FROM commodity AS c " +
-            "JOIN FOODLOSSDATA AS f ON c.cpcCode = f.cpcCodeFoodGroup " +
-            " WHERE YEAR = " + end + " AND commodityName = '" + foodGroup.get(i) + "'" +
-            " GROUP BY commodityName";
-            for (String selected : preference) {
-                query = query + ", " + selected;
-            }
-            query = query + ") AS ends " +
-            "ON start.commodityName = ends.commodityName" +
-            " ORDER BY loss DESC;";
-       
-        
-            System.out.println(query);
-
-            // Get Result
-            ResultSet results = statement.executeQuery(query);
-
-            // Process all of the results
-            while (results.next()) {
-                String details = "<tr>" +
-                "<td>" + results.getString("commodityName") + "</td>";
-                for (String selected : preference) {
-                    String selected1 = results.getString(selected);
-                    if (selected1.equals("")) {
-                        selected1 = "No " + selected;
-                    }
-                    details = details + "<td>" + selected1 + "</td>";
+    
+            for (String group : foodGroup) {
+                // Properly quote the food group name to prevent SQL injection
+                String quotedGroup = group.replace("'", "''");
+    
+                // Construct the base query
+                String query = "SELECT c.countryName, AVG(IFNULL(cld_start.lossPercentage, 0)) AS avgStartLoss, AVG(IFNULL(cld_end.lossPercentage, 0)) AS avgEndLoss, " +
+                               "(AVG(IFNULL(cld_end.lossPercentage, 0)) - AVG(IFNULL(cld_start.lossPercentage, 0))) AS lossChange";
+    
+                if (preference.contains("Commodity")) {
+                    query += ", cm.commodityName";
                 }
-                details = details + "<td>" + Math.round(results.getDouble("loss"))  + "%</td> </tr>"
-                
-                ;
-
-            // if (activity.equals("")){
-            //     activity = "No activity";
-
-            // }
-            // if (causeOfLoss.equals("")){
-            //     causeOfLoss = "No cause";
-            // }
-            // if (stage.equals("")){
-            //     stage = "No stage";
-            // }
-
-            
-
-            // String details = "<tr>" + 
-            // "<td>" + group + "</td>" +
-            // "<td>" + activity + "</td>" +
-            // "<td>" + causeOfLoss + "</td>" +
-            // "<td>" + stage + "</td>" +
-            // "<td>" + lossPerc + "</td> </tr>";
-
-            diff.add(details);
+                if (preference.contains("Activity")) {
+                    query += ", IFNULL(cld_start.activity, 'No Activity') AS activity";
+                }
+                if (preference.contains("Supply Stage")) {
+                    query += ", IFNULL(cld_start.supplyStage, 'No data') AS supplyStage";
+                }
+                if (preference.contains("Cause of Loss")) {
+                    query += ", IFNULL(cld_start.causeOfLoss, 'No data') AS causeOfLoss";
+                }
+    
+                query += " FROM Country c " +
+                         "JOIN Has h ON c.m49Code = h.m49Code " +
+                         "JOIN Commodity cm ON h.cpcCode = cm.cpcCode " +
+                         "LEFT JOIN CountryLossData cld_start ON c.m49Code = cld_start.m49code AND cld_start.year = " + start + " " +
+                         "LEFT JOIN CountryLossData cld_end ON c.m49Code = cld_end.m49code AND cld_end.year = " + end + " " +
+                         "WHERE cm.commodityName = '" + quotedGroup + "' " +
+                         "GROUP BY c.countryName";
+    
+                if (preference.contains("Commodity")) {
+                    query += ", cm.commodityName";
+                }
+                if (preference.contains("Activity")) {
+                    query += ", cld_start.activity";
+                }
+                if (preference.contains("Supply Stage")) {
+                    query += ", cld_start.supplyStage";
+                }
+                if (preference.contains("Cause of Loss")) {
+                    query += ", cld_start.causeOfLoss";
+                }
+    
+                query += " ORDER BY lossChange " + (order.equalsIgnoreCase("Descending") ? "DESC" : "ASC");
+    
+                System.out.println("Executing query: " + query);
+    
+                // Get Result
+                ResultSet results = statement.executeQuery(query);
+    
+                boolean hasInfo = false;
+    
+                // Process all of the results
+                while (results.next()) {
+                    hasInfo = true;
+                    String details = "<tr>" +
+                                     "<td>" + results.getString("countryName") + "</td>" +
+                                     "<td>" + (results.getString("avgStartLoss") == null ? "No data for " + start : results.getString("avgStartLoss")) + "</td>" +
+                                     "<td>" + (results.getString("avgEndLoss") == null ? "No data for " + end : results.getString("avgEndLoss")) + "</td>" +
+                                     "<td>" + (results.getString("avgStartLoss") == null || results.getString("avgEndLoss") == null ? "N/A" : results.getDouble("lossChange")) + "</td>";
+    
+                    if (preference.contains("Commodity")) {
+                        details += "<td>" + (results.getString("commodityName") == null ? "No Commodity" : results.getString("commodityName")) + "</td>";
+                    }
+                    if (preference.contains("Activity")) {
+                        details += "<td>" + (results.getString("activity") == null ? "No Activity" : results.getString("activity")) + "</td>";
+                    }
+                    if (preference.contains("Supply Stage")) {
+                        details += "<td>" + (results.getString("supplyStage") == null ? "No data" : results.getString("supplyStage")) + "</td>";
+                    }
+                    if (preference.contains("Cause of Loss")) {
+                        details += "<td>" + (results.getString("causeOfLoss") == null ? "No data" : results.getString("causeOfLoss")) + "</td>";
+                    }
+    
+                    details += "</tr>";
+                    diff.add(details);
+                }
+    
+                if (hasInfo) {
+                    String details1 = "<tr><td>No data is available for " + group;
+                            diff.add(details1);
+                }
             }
-            }
+    
             // Close the statement because we are done with it
-           statement.close();
+            statement.close();
         } catch (SQLException e) {
-            // If there is an error, lets just pring the error
+            // If there is an error, let's just print the error
             System.err.println(e.getMessage());
         } finally {
             // Safety code to cleanup
@@ -407,29 +325,7 @@ public class PageST2A implements Handler {
                 System.err.println(e.getMessage());
             }
         }
-       
+    
         return diff;
     }
 }
-
-
-//         // Close Content div
-//         html = html + "</div>";
-
-//         // Footer
-//         html = html + """
-//             <div class='footer'>
-//                 <p>COSC2803 - Studio Project Starter Code (Apr24)</p>
-//             </div>
-//         """;
-
-//         // Finish the HTML webpage
-//         html = html + "</body>" + "</html>";
-        
-
-//         // DO NOT MODIFY THIS
-//         // Makes Javalin render the webpage
-//         context.html(html);
-//     }
-
-// }
