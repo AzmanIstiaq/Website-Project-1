@@ -249,11 +249,11 @@ public class PageST2A implements Handler {
                     groupBy += ", cld_start.activity";
                 }
                 if (preference.contains("Supply Stage")) {
-                    selectColumns += ", IFNULL(cld_start.stage, 'No data') AS supplyStage";
+                    selectColumns += ", IFNULL(cld_start.stage, 'No data') AS stage";
                     groupBy += ", cld_start.stage";
                 }
                 if (preference.contains("Cause of Loss")) {
-                    selectColumns += ", IFNULL(cld_start.cause, 'No data') AS causeOfLoss";
+                    selectColumns += ", IFNULL(cld_start.cause, 'No data') AS cause";
                     groupBy += ", cld_start.cause";
                 }
     
@@ -278,7 +278,7 @@ public class PageST2A implements Handler {
                         details += "<td>" + (results.getString("commodityName") == null ? "No Commodity" : results.getString("commodityName")) + "</td>";
                     }
                     if (preference.contains("Activity")) {
-                        details += "<td>" + results.getString("activity") + "</td>";
+                        details += "<td>" + results.getString("activity") == "" ? "No activity": results.getString("commodityName") + "</td>";    
                     }
                     if (preference.contains("Supply Stage")) {
                         details += "<td>" + results.getString("stage") + "</td>";
