@@ -108,7 +108,7 @@ public class JDBCConnection {
             statement.setQueryTimeout(30);
 
             // The Query
-            String query = "SELECT pa.name, image, needs, goals FROM PERSONAATTRIBUTES AS PA JOIN PERSONAS AS p ON PA.name = p.name;";
+            String query = "SELECT pd.name, imageName, needs, goals FROM PERSONADESCRIPTION AS PD JOIN PERSONAS AS p ON PD.name = p.name;";
             
             // Get Result
             ResultSet results = statement.executeQuery(query);
@@ -117,7 +117,7 @@ public class JDBCConnection {
             while (results.next()) {
                 // Lookup the columns we need
                 String name  = results.getString("name");
-                String image  = results.getString("image");
+                String image  = results.getString("imageName");
                 String needs = results.getString("needs");
                 String goals = results.getString("goals");
 
@@ -164,7 +164,7 @@ public class JDBCConnection {
             statement.setQueryTimeout(30);
 
             // The Query
-            String query = "SELECT studentNumber, name FROM STUDENT;";
+            String query = "SELECT studentNumber, studentName FROM STUDENT;";
             
             // Get Result
             ResultSet results = statement.executeQuery(query);
@@ -172,7 +172,7 @@ public class JDBCConnection {
             // Process all of the results
             while (results.next()) {
                 // Lookup the columns we need
-                String name = results.getString("name");
+                String name = results.getString("studentName");
                 String id = results.getString("studentNumber");
                 
                 // Create a Country Object

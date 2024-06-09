@@ -158,6 +158,22 @@ public class PageMission implements Handler {
         context.html(html);
     }
 
+
+    public static String getTopNav() {
+        String html = "";
+
+        html = html + """
+            <div class='topnav'>
+                <a href='/'>Homepage</a>
+                <a href='mission.html'>Our Mission</a>
+                <a href='page2A.html'>Sub Task 2.A</a>
+                <a href='page2B.html'>Sub Task 2.B</a>
+                <a href='page3A.html'>Sub Task 3.A</a>
+                <a href='page3B.html'>Sub Task 3.B</a>
+            </div>
+        """;
+        return html;
+    }
     
 
 }
