@@ -241,14 +241,14 @@ public class PageST2A implements Handler {
                     query += ", IFNULL(cld_start.activity, 'No Activity') AS activity";
                 }
                 if (preference.contains("Supply Stage")) {
-                    query += ", IFNULL(cld_start.supplyStage, 'No data') AS supplyStage";
+                    query += ", IFNULL(cld_start.stage, 'No data') AS supplyStage";
                 }
                 if (preference.contains("Cause of Loss")) {
-                    query += ", IFNULL(cld_start.causeOfLoss, 'No data') AS causeOfLoss";
+                    query += ", IFNULL(cld_start.cause, 'No data') AS causeOfLoss";
                 }
     
                 query += " FROM Country c " +
-                         "JOIN Has h ON c.m49Code = h.m49Code " +
+                         "JOIN ConnectedTo h ON c.m49Code = h.m49Code " +
                          "JOIN Commodity cm ON h.cpcCode = cm.cpcCode " +
                          "LEFT JOIN CountryLossData cld_start ON c.m49Code = cld_start.m49code AND cld_start.year = " + start + " " +
                          "LEFT JOIN CountryLossData cld_end ON c.m49Code = cld_end.m49code AND cld_end.year = " + end + " " +
@@ -262,10 +262,10 @@ public class PageST2A implements Handler {
                     query += ", cld_start.activity";
                 }
                 if (preference.contains("Supply Stage")) {
-                    query += ", cld_start.supplyStage";
+                    query += ", cld_start.stage";
                 }
                 if (preference.contains("Cause of Loss")) {
-                    query += ", cld_start.causeOfLoss";
+                    query += ", cld_start.cause";
                 }
     
                 query += " ORDER BY lossChange " + (order.equalsIgnoreCase("Descending") ? "DESC" : "ASC");
@@ -293,10 +293,10 @@ public class PageST2A implements Handler {
                         details += "<td>" + (results.getString("activity") == null ? "No Activity" : results.getString("activity")) + "</td>";
                     }
                     if (preference.contains("Supply Stage")) {
-                        details += "<td>" + (results.getString("supplyStage") == null ? "No data" : results.getString("supplyStage")) + "</td>";
+                        details += "<td>" + (results.getString("stage") == null ? "No data" : results.getString("stage")) + "</td>";
                     }
                     if (preference.contains("Cause of Loss")) {
-                        details += "<td>" + (results.getString("causeOfLoss") == null ? "No data" : results.getString("causeOfLoss")) + "</td>";
+                        details += "<td>" + (results.getString("cause") == null ? "No data" : results.getString("cause")) + "</td>";
                     }
     
                     details += "</tr>";
