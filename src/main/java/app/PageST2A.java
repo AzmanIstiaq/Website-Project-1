@@ -14,6 +14,7 @@ import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.text.DecimalFormat;
 
 /**
  * Example Index HTML class using Javalin
@@ -267,16 +268,17 @@ public class PageST2A implements Handler {
         
             // Get Result
             ResultSet results = statement.executeQuery(query);
+            DecimalFormat df = new DecimalFormat("#.#");
         
             // Process all of the results
             while (results.next()) {
                 String details = "<tr>" +
                                  "<td>" + results.getString("countryName") + "</td>" +
                                  "<td>" + start + "</td>" +
-                                 "<td>" + (results.getString("avgStartLoss") == null || results.getString("avgStartLoss").equals("0.0") ? "No data for " + start : results.getString("avgStartLoss")) + "</td>" +
+                                 "<td>" + (results.getString("avgStartLoss") == null || results.getString("avgStartLoss").equals("0.0") ? "No data for " + start : (df.format(Double.parseDouble(results.getString("avgStartLoss"))) + "%")) + "</td>" +
                                  "<td>" + end + "</td>" +
-                                 "<td>" + (results.getString("avgEndLoss") == null || results.getString("avgEndLoss").equals("0.0") ? "No data for " + end : results.getString("avgEndLoss")) + "</td>" +
-                                 "<td>" + (results.getString("avgStartLoss").equals("0.0") || results.getString("avgEndLoss").equals("0.0") ? "N/A" : results.getDouble("lossChange")) + "</td>";
+                                 "<td>" + (results.getString("avgEndLoss") == null || results.getString("avgEndLoss").equals("0.0") ? "No data for " + end : (df.format(Double.parseDouble(results.getString("avgEndLoss"))) + "%")) + "</td>" +
+                                 "<td>" + (results.getString("avgStartLoss").equals("0.0") || results.getString("avgEndLoss").equals("0.0") ? "N/A" : (df.format(results.getDouble("lossChange")) + "%")) + "</td>";
         
                 if (preference.contains("Commodity")) {
                     details += "<td>" + (results.getString("commodityName") == null || results.getString("commodityName").equals("") ? "No Commodity" : results.getString("commodityName")) + "</td>";
