@@ -288,7 +288,8 @@ public class PageST2B implements Handler {
         for (String selected : preference) {
             html = html + "<th>" + selected + "</th>";
         }
-        html = html +"<th>Loss difference</th></tr>";
+        html = html +"<th>Loss difference</th>";
+        html = html + "<th>Money wasted overtime</th></tr>";
 
         Set<String> data = new HashSet<>();
 
@@ -327,13 +328,13 @@ public class PageST2B implements Handler {
                 query = query + ", start." + selected;
             }
 
-            query = query + " , ((ends.endaverageloss - start.startaverageloss)/start.startaverageloss * 100) AS loss FROM (";
+            query = query + " , ((ends.endaverageloss - start.startaverageloss)/start.startaverageloss * 100) AS loss, (ends.endmoney - start.startmoney) AS moneyWasted FROM (";
             
             query = query + "SELECT DISTINCT foodgroupname, ";
             for (String selected : preference) {
                 query = query + selected + ", ";
             }
-            query = query + "AVG(lossPercentage) AS startaverageloss FROM foodgroup AS f " +
+            query = query + "AVG(lossPercentage) AS startaverageloss, SUM(lossMoneyValues) AS startmoney FROM foodgroup AS f " +
             " JOIN FOODLOSSDATA AS f1 ON f.foodgroupcpc = f1.cpcCodeFoodGroup " +
             " WHERE f1.YEAR = " + start +
             " GROUP BY foodgroupname";
@@ -351,12 +352,12 @@ public class PageST2B implements Handler {
                 query = query + " , " + selected;
             }
 
-            query = query + ", AVG(lossPercentage) AS endaverageloss FROM foodgroup AS f " +
+            query = query + ", AVG(lossPercentage) AS endaverageloss, SUM(lossMoneyValues) AS endmoney FROM foodgroup AS f " +
             "JOIN FOODLOSSDATA AS f1 ON f.foodgroupcpc = f1.cpcCodeFoodGroup " +
             " WHERE f1.YEAR = " + end +
             " GROUP BY foodgroupname";
 
-            // " AND foodgroupname = '" + group  + "'" +
+            
             for (String selected : preference) {
                 query = query + ", " + selected;
             }
@@ -386,7 +387,8 @@ public class PageST2B implements Handler {
                     }
                     details = details + "<td>" + selected1 + "</td>";
                 }
-                details = details + "<td>" + Math.round(results.getDouble("loss"))  + "%</td> </tr>";
+                details = details + "<td>" + Math.round(results.getDouble("loss"))  + "%</td>";
+                details = details + "<td>" + Math.round(results.getDouble("moneyWasted")) + "</td></tr>";
 
             diff.add(details);
                 }
