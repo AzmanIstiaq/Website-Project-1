@@ -226,48 +226,51 @@ public class PageST2A implements Handler {
             statement.setQueryTimeout(30);
             
             // Properly quote the country names to prevent SQL injection
-            String quotedCountries = "";
+            String allCountries = "";
             for (String country : countries) {
-                if (!quotedCountries.isEmpty()) {
-                    quotedCountries += ", ";
+                if (!allCountries.isEmpty()) {
+                    allCountries += ", ";
                 }
-                quotedCountries += "'" + country.replace("'", "''") + "'";
+                allCountries += "'" + country.replace("'", "''") + "'";
             }
 
 
     
             // Construct the base query
-            String selectColumns = "c.countryName, " +
+            String query = "SELECT c.countryName, " +
                                    "AVG(COALESCE(cld_start.lossPercentage, 0)) AS avgStartLoss, " +
                                    "AVG(COALESCE(cld_end.lossPercentage, 0)) AS avgEndLoss, " +
                                    "(AVG(COALESCE(cld_end.lossPercentage, 0)) - AVG(COALESCE(cld_start.lossPercentage, 0))) / NULLIF(AVG(COALESCE(cld_start.lossPercentage, 0)), 0) * 100 AS lossChange";
-            String joinConditions = "FROM Country c " +
-                                    "JOIN ConnectedTo AS h ON c.m49Code = h.m49Code " +
-                                    "JOIN Commodity AS cm ON h.cpcCode = cm.cpcCode " +
-                                    "LEFT JOIN CountryLossData cld_start ON c.m49Code = cld_start.m49code AND cld_start.year = " + start + " " +
-                                    "LEFT JOIN CountryLossData cld_end ON c.m49Code = cld_end.m49code AND cld_end.year = " + end;
-            String whereConditions = "WHERE c.countryName IN (" + quotedCountries + ")";
-            String groupBy = "GROUP BY c.countryName, cm.commodityName, cld_start.activity, cld_start.stage, cld_start.cause";
+                                
+                                    if (preference.contains("Commodity")) {
+                                        query += ", cm.commodityName";
+                                }
+                                    if (preference.contains("Activity")) {
+                                        query += ", cld_start.activity";
+                                }
+                                    if (preference.contains("Supply Stage")) {
+                                        query += ", cld_start.stage";
+                                }
+                                    if (preference.contains("Cause")) {
+                                        query += ", cld_start.cause";
+                                }
+
+            query += " FROM Country c " +
+                        "JOIN ConnectedTo AS h ON c.m49Code = h.m49Code " +
+                        "JOIN Commodity AS cm ON h.cpcCode = cm.cpcCode " +
+                        "LEFT JOIN CountryLossData cld_start ON c.m49Code = cld_start.m49code AND cld_start.year = " + start + " " +
+                        "LEFT JOIN CountryLossData cld_end ON c.m49Code = cld_end.m49code AND cld_end.year = " + end + " "+
+                        "WHERE c.countryName IN (" + allCountries + ")" + " " +
+                        "GROUP BY c.countryName, cm.commodityName, cld_start.activity, cld_start.stage, cld_start.cause";
         
-            if (preference.contains("Commodity")) {
-                selectColumns += ", cm.commodityName";
-            }
-            if (preference.contains("Activity")) {
-                selectColumns += ", cld_start.activity";
-            }
-            if (preference.contains("Supply Stage")) {
-                selectColumns += ", cld_start.stage";
-            }
-            if (preference.contains("Cause")) {
-                selectColumns += ", cld_start.cause";
-            }
+            
         
-            String query = "SELECT " + selectColumns + " " + joinConditions + " " + whereConditions + " " + groupBy + " ORDER BY lossChange " + (order.equals("Ascending") ? "ASC" : "DESC");
+            String finalQuery = query + " ORDER BY lossChange " + (order.equals("Ascending") ? "ASC" : "DESC");
         
-            System.out.println("Executing query: " + query);
+            System.out.println("Executing query: " + finalQuery);
         
             // Get Result
-            ResultSet results = statement.executeQuery(query);
+            ResultSet results = statement.executeQuery(finalQuery);
             DecimalFormat df = new DecimalFormat("#.#");
         
             // Process all of the results
