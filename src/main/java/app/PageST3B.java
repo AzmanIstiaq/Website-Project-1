@@ -301,35 +301,72 @@ public class PageST3B implements Handler {
             }
         }
         else if (sim.equals("The ratio of food loss to food waste")) {
-            String query = "SELECT otherGroups.foodGroupName, avg2, ABS(avg2 - avg1) AS sim" +
-            " FROM " +
-            " (SELECT AVG(lossPercentage) AS avg1, c.foodGroupCode" +
-            " FROM FOODLOSSDATA AS f1" +
-            " JOIN commodity AS c ON c.cpcCode = f1.cpcCode" +
-            " WHERE c.foodGroupCode = (" +
-            "SELECT foodGroupCode" + 
-            " FROM commodity" +
-            " WHERE commodityName = '" + commodity + "'" + 
-            ")" +
-            " GROUP BY c.foodGroupCode) AS selected " +
-            "JOIN " +
-            "(SELECT c.foodGroupCode, f.foodGroupName, " +
-            "  MAX(f1.lossPercentage) AS avg2" +
-            " FROM FOODLOSSDATA AS f1" + 
-            " JOIN commodity AS c ON c.cpcCode = f1.cpcCode" + 
-            " JOIN foodGroup AS f ON f.foodGroupcpc = c.foodGroupcode" + 
-            " WHERE c.foodGroupCode != (" + 
-            "    SELECT foodGroupCode" + 
-            "    FROM commodity" + 
-            "    WHERE commodityName = '" + commodity + "'" + 
-            ")" + "OR c.foodGroupCode = (" +
-                "SELECT foodGroupCode " +
-                "FROM commodity " +
-                "WHERE commodityName = '" + commodity + "')" +
-            " GROUP BY f.foodGroupName)" +
-            " AS otherGroups" + 
-            " ORDER BY sim ASC " +
-            "LIMIT (" + number + "+ 1);";
+            String query = 
+            "SELECT foodwaste.foodGroupName, (foodloss.count/foodwaste.count12) AS ratio, " +
+    "ABS((foodloss.count/foodwaste.count12) - (foodloss12.count/foodwaste12.count123)) AS sim " +
+"FROM " +
+"(SELECT COUNT(f1.lossPercentage) AS count, f.foodGroupName " +
+"FROM FOODLOSSDATA AS f1 " +
+"JOIN commodity AS c ON c.cpcCode = f1.cpcCode " +
+"JOIN foodGroup AS f ON f.foodGroupcpc = c.foodGroupcode " +
+"WHERE c.foodGroupCode IN ( " +
+"SELECT foodGroupCode " +
+"FROM commodity " +
+"WHERE commodityName = '" + commodity + "')" + 
+"OR (   c.foodGroupCode IN ( " +
+    "SELECT foodGroupCode " +
+    "FROM commodity " +
+    "WHERE commodityName != '" + commodity + "') AND f1.stage NOT IN ('Retail', 'Wholesale', 'Households', 'Trader', 'Food Services', 'Export', 'Market', 'Collector', 'Stacking')) " +
+"GROUP BY f.foodGroupName) AS foodloss " +
+"JOIN " +
+
+"(    SELECT COUNT(lossPercentage) AS count12, f.foodGroupName, c.foodGroupCode " +
+"FROM FOODLOSSDATA AS f1 " +
+"JOIN commodity AS c ON c.cpcCode = f1.cpcCode " +
+"JOIN foodGroup AS f ON f.foodGroupcpc = c.foodGroupcode " +
+"WHERE " +
+"c.foodGroupCode IN " +
+    "(SELECT foodGroupCode " +
+    "FROM commodity " +
+    "WHERE commodityName != '" + commodity + "') OR (c.foodGroupCode IN ( " +
+    "SELECT foodGroupCode " +
+    "FROM commodity " +
+    "WHERE commodityName != '" + commodity + "')) AND f1.stage IN ('Retail', 'Wholesale', 'Households', 'Trader', 'Food Services', 'Export', 'Market', 'Collector', 'Stacking') " +
+"GROUP BY f.foodGroupName) AS foodwaste " +
+"ON foodloss.foodGroupName = foodwaste.foodGroupName " +
+
+"LEFT JOIN " +
+
+
+"(SELECT COUNT(f1.lossPercentage) AS count, f.foodGroupName AS foodGroupName " +
+    "FROM FOODLOSSDATA AS f1 " +
+    "JOIN commodity AS c ON c.cpcCode = f1.cpcCode " +
+    "JOIN foodGroup AS f ON f.foodGroupcpc = c.foodGroupcode " +
+    "WHERE c.foodGroupCode IN ( " +
+        "SELECT foodGroupCode " +
+        "FROM commodity " +
+        "WHERE commodityName = '" + commodity + "')" + 
+        "AND f1.stage NOT IN ('Retail', 'Wholesale', 'Households', 'Trader', 'Food Services', 'Export', 'Market', 'Collector', 'Stacking') " +
+    "GROUP BY f.foodGroupName) AS foodloss12 " +
+"left JOIN  " +
+"(SELECT COUNT(f1.lossPercentage) AS count123, f.foodGroupName AS foodGroupName " +
+    "FROM FOODLOSSDATA AS f1 " +
+    "JOIN commodity AS c ON c.cpcCode = f1.cpcCode " +
+    "JOIN foodGroup AS f ON f.foodGroupcpc = c.foodGroupcode " +
+    "WHERE c.foodGroupCode IN ( " +
+        "SELECT foodGroupCode " +
+        "FROM commodity " +
+        "WHERE commodityName = '" + commodity + "')" + 
+        "AND f1.stage IN ('Retail', 'Wholesale', 'Households', 'Trader', 'Food Services', 'Export', 'Market', 'Collector', 'Stacking') " +
+    "GROUP BY f.foodGroupName) AS foodwaste12 " +
+        
+
+
+
+"GROUP BY foodwaste.foodGroupName, foodloss.count, foodwaste.count12 ORDER BY " +
+"CASE WHEN foodwaste.foodGroupCode = (SELECT foodGroupCode FROM commodity WHERE commodityName = '" + commodity + "') " +
+         "THEN 0 ELSE 1 END, sim LIMIT 5 + 1;";
+
 
             // Get Result
             ResultSet results = statement.executeQuery(query);
@@ -340,14 +377,14 @@ public class PageST3B implements Handler {
                 if (counter == 1) {
                 String record1 = "<tr>" +
                 "<td><b>Your selected food commodity's (" + commodity + "'s) food group: </b>" + results.getString("foodGroupName") + "</td>" +
-                "<td>" + String.format("%.2f", results.getDouble("avg2")) + "%</td>" +
+                "<td>" + results.getInt("ratio") + "</td>" +
                 "<td>"  + "</td>";
                 record.add(record1);
                 }
                 else {
                  String record1 = "<tr>" +
                 "<td><b>Food group for comparison: </b>" + results.getString("foodGroupName") + "</td>" +
-                "<td>" + String.format("%.2f", results.getDouble("avg2")) + "%</td>" +
+                "<td>" + (results.getInt("ratio")) + "</td>" +
                 "<td>" + Math.round(results.getDouble("sim")) + "</td>";
                 record.add(record1);   
                 }
