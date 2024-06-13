@@ -289,7 +289,7 @@ public class PageST2B implements Handler {
             html = html + "<th>" + selected + "</th>";
         }
         html = html +"<th>Loss difference</th>";
-        html = html + "<th>Money wasted overtime</th></tr>";
+        html = html + "<th>The money difference overtime from start to end year</th></tr>";
 
         Set<String> data = new HashSet<>();
 
@@ -323,7 +323,7 @@ public class PageST2B implements Handler {
             if (order.equals("Ascending")) {
             for (String group : foodGroup) {
             String query = "SELECT" + " start.foodgroupName";
-
+            
             for (String selected : preference) {
                 query = query + ", start." + selected;
             }
@@ -336,8 +336,16 @@ public class PageST2B implements Handler {
             }
             query = query + "AVG(lossPercentage) AS startaverageloss, SUM(lossMoneyValues) AS startmoney FROM foodgroup AS f " +
             " JOIN FOODLOSSDATA AS f1 ON f.foodgroupcpc = f1.cpcCodeFoodGroup " +
-            " WHERE f1.YEAR = " + start +
-            " GROUP BY foodgroupname";
+            " JOIN commodity AS c ON f1.cpcCodefoodgroup = c.foodgroupcode " +
+            " WHERE f1.YEAR = " + start + " AND foodgroupname IN (";
+
+            for (int i = 0; i < foodGroup.size(); ++i) {
+                query = query + "'" + foodGroup.get(i) + "'";
+                if (i < foodGroup.size() - 1) {
+                   query = query + ",";
+                }
+               }
+            query = query + ") GROUP BY foodgroupname";
            
             // " AND foodgroupname = '" + group + "'" +
             for (String selected : preference) {
@@ -354,8 +362,16 @@ public class PageST2B implements Handler {
 
             query = query + ", AVG(lossPercentage) AS endaverageloss, SUM(lossMoneyValues) AS endmoney FROM foodgroup AS f " +
             "JOIN FOODLOSSDATA AS f1 ON f.foodgroupcpc = f1.cpcCodeFoodGroup " +
-            " WHERE f1.YEAR = " + end +
-            " GROUP BY foodgroupname";
+            " JOIN commodity AS c ON f1.cpcCodefoodgroup = c.foodgroupcode " +
+            " WHERE f1.YEAR = " + end + " AND foodgroupname IN (";
+
+            for (int i = 0; i < foodGroup.size(); ++i) {
+                 query = query + "'" + foodGroup.get(i) + "'";
+                 if (i < foodGroup.size() - 1) {
+                    query = query + ",";
+                 }
+                }
+            query = query + ") GROUP BY foodgroupname";
 
             
             for (String selected : preference) {
@@ -364,6 +380,7 @@ public class PageST2B implements Handler {
             query = query + ") AS ends " +
             "ON start.foodgroupname = ends.foodgroupname" + 
             " ORDER BY loss ASC";
+            
 
 
 
@@ -388,7 +405,7 @@ public class PageST2B implements Handler {
                     details = details + "<td>" + selected1 + "</td>";
                 }
                 details = details + "<td>" + Math.round(results.getDouble("loss"))  + "%</td>";
-                details = details + "<td>" + Math.round(results.getDouble("moneyWasted")) + "</td></tr>";
+                details = details + "<td>$" + (Math.round(results.getDouble("moneyWasted"))) + "</td></tr>";
 
             diff.add(details);
                 }
@@ -397,7 +414,7 @@ public class PageST2B implements Handler {
                     String details1 = "<tr><td>No data is available for " + group;
                     diff.add(details1);
                 }
-                }
+            }   
                 
             }
             else if (order.equals("Descending")) {
@@ -408,16 +425,24 @@ public class PageST2B implements Handler {
                         query = query + ", start." + selected;
                     }
         
-                    query = query + " , ((ends.endaverageloss - start.startaverageloss)/start.startaverageloss * 100) AS loss FROM (";
+                    query = query + " , ((ends.endaverageloss - start.startaverageloss)/start.startaverageloss * 100) AS loss, (ends.endmoney - start.startmoney) AS moneyWasted FROM (";
                     
                     query = query + "SELECT DISTINCT foodgroupname, ";
                     for (String selected : preference) {
                         query = query + selected + ", ";
                     }
-                    query = query + "AVG(lossPercentage) AS startaverageloss FROM foodgroup AS f " +
+                    query = query + "AVG(lossPercentage) AS startaverageloss, SUM(lossMoneyValues) AS startmoney FROM foodgroup AS f " +
                     " JOIN FOODLOSSDATA AS f1 ON f.foodgroupcpc = f1.cpcCodeFoodGroup " +
-                    " WHERE f1.YEAR = " + start +
-                    " GROUP BY foodgroupname";
+                    " JOIN commodity AS c ON f1.cpcCodefoodgroup = c.foodgroupcode " +
+                    " WHERE f1.YEAR = " + start + " AND foodgroupname IN (";
+
+            for (int i = 0; i < foodGroup.size(); ++i) {
+                 query = query + "'" + foodGroup.get(i) + "'";
+                 if (i < foodGroup.size() - 1) {
+                    query = query + ",";
+                 }
+                }
+            query = query + ") GROUP BY foodgroupname";
                    
                     // " AND foodgroupname = '" + group + "'" +
                     for (String selected : preference) {
@@ -432,10 +457,18 @@ public class PageST2B implements Handler {
                         query = query + " , " + selected;
                     }
         
-                    query = query + ", AVG(lossPercentage) AS endaverageloss FROM foodgroup AS f " +
+                    query = query + ", AVG(lossPercentage) AS endaverageloss, SUM(lossMoneyValues) AS endmoney FROM foodgroup AS f " +
                     "JOIN FOODLOSSDATA AS f1 ON f.foodgroupcpc = f1.cpcCodeFoodGroup " +
-                    " WHERE f1.YEAR = " + end +
-                    " GROUP BY foodgroupname";
+                    " JOIN commodity AS c ON f1.cpcCodefoodgroup = c.foodgroupcode " +
+                    " WHERE f1.YEAR = " + end + " AND foodgroupname IN (";
+
+            for (int i = 0; i < foodGroup.size(); ++i) {
+                 query = query + "'" + foodGroup.get(i) + "'";
+                 if (i < foodGroup.size() - 1) {
+                    query = query + ",";
+                 }
+                }
+            query = query + ") GROUP BY foodgroupname";
         
                     // " AND foodgroupname = '" + group  + "'" +
                     for (String selected : preference) {
@@ -467,7 +500,8 @@ public class PageST2B implements Handler {
                             }
                             details = details + "<td>" + selected1 + "</td>";
                         }
-                        details = details + "<td>" + Math.round(results.getDouble("loss"))  + "%</td> </tr>";
+                        details = details + "<td>" + Math.round(results.getDouble("loss"))  + "%</td>";
+                        details = details + "<td>$" + (Math.round(results.getDouble("moneyWasted"))) + "</td></tr>";
         
                     diff.add(details);
                         }
