@@ -1,16 +1,18 @@
 package app;
 
+import java.util.ArrayList;
+
 public class Personas {
     private String name;
     private String image;
-    private String needs;
-    private String goals;
+    private ArrayList<String> needs;
+    private ArrayList<String> goals;
 
-    public Personas (String name, String image, String needs, String goals) {
+    public Personas (String name, String image) {
         this.name = name;
         this.image= image;
-        this.needs = needs;
-        this.goals = goals;
+        this.needs = new ArrayList<String>();
+        this.goals = new ArrayList<String>();
     }
 
     public String getName() {
@@ -21,12 +23,20 @@ public class Personas {
         return image;
     }
 
-    public String getNeeds() {
+    public ArrayList<String> getNeeds() {
         return needs;
     }
 
-    public String getGoals() {
+    public ArrayList<String> getGoals() {
         return goals;
+    }
+
+    public void addGoal (String goal) {
+        goals.add(goal);
+    }
+
+    public void addNeed (String need) {
+        needs.add(need);
     }
 }
 
