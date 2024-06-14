@@ -327,7 +327,5 @@ public class PageST2A implements Handler {
         }
         
         return diff;
-    }
-    
-    
+    } 
 }
