@@ -95,7 +95,7 @@ public class JDBCConnection {
 
     public ArrayList<Personas> getPersonas() {
         // Create the ArrayList of Country objects to return
-        ArrayList<Personas> persona = new ArrayList<Personas>(); 
+        ArrayList<Personas> personas = new ArrayList<Personas>(); 
         // Setup the variable for the JDBC connection
         Connection connection = null;
 
@@ -108,25 +108,49 @@ public class JDBCConnection {
             statement.setQueryTimeout(30);
 
             // The Query
-            String query = "SELECT pd.name, imageName, needs, goals FROM PERSONADESCRIPTION AS PD JOIN PERSONAS AS p ON PD.name = p.name;";
+            String query = "SELECT p.name, p.imageName, pg.goal AS goal, pn.needs AS needs " +
+            "FROM PERSONAS AS p " +
+            "JOIN PERSONAGOALS AS pg ON p.name = pg.name " +
+            "JOIN PERSONANEEDS AS pn ON p.name = pn.name;";
             
             // Get Result
             ResultSet results = statement.executeQuery(query);
+
 
             // Process all of the results
             while (results.next()) {
                 // Lookup the columns we need
                 String name  = results.getString("name");
                 String image  = results.getString("imageName");
+                String goals = results.getString("goal");
                 String needs = results.getString("needs");
-                String goals = results.getString("goals");
 
                 // Create a Country Object
-                Personas persona1 = new Personas(name, image, needs, goals);
+                boolean isFound = false;
+
+                for (Personas persona12 : personas) {
+                    if (persona12.getName().equals(name) && persona12.getImage().equals(image)) {
+                        persona12.addNeed(needs);
+                        persona12.addGoal(goals);
+
+                    isFound = true;
+                    break;
+                    }
+                }
+
+
+                if (isFound == false) {
+                Personas other = new Personas(name, image);
+
+                other.addNeed(needs);
+                other.addGoal(goals);
+
+
 
                 // Add the Country object to the array
-                persona.add(persona1);
+                personas.add(other);
             }
+        }
 
             // Close the statement because we are done with it
             statement.close();
@@ -146,7 +170,7 @@ public class JDBCConnection {
         }
 
         // Finally we return all of the countries
-        return persona;
+        return personas;
     }
 
     public ArrayList<Student> getStudent() {

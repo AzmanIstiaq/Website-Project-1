@@ -116,9 +116,23 @@ public class PageMission implements Handler {
 
         
         for (Personas persona1234 : personas123) {
-            html = html + "<p><b> Name</b>: " + persona1234.getName() + "</p>";
-            html = html + "<p><b> Needs of " + persona1234.getName() + "</b>: " + persona1234.getNeeds() + "</p>";
-            html = html + "<p><b> Goals of " + persona1234.getName() + "</b>: " + persona1234.getGoals() + "</p>";
+            html = html + "<p><b><u> Name</u></b>: " + persona1234.getName() + "</p>";
+            html = html + "<b> <u> Needs of " + persona1234.getName() + "</u></b>";
+
+            html = html + "<ul>";
+            for (String need : persona1234.getNeeds()){
+                html = html + "<li>" + need + "</li>";
+            }
+            html = html + "</ul>";
+
+            html = html + "<b> <u>Goals of " + persona1234.getName() + "</u></b>: ";
+
+            html = html + "<ul>";
+            for (String goal : persona1234.getGoals()){
+                html = html + "<li>" + goal + "</li>";
+            }
+            html = html + "</ul>";
+
             html = html + "<div class= 'image'>" +
                     "<div class = 'image'> <img class = 'personapicture' src = '" + persona1234.getImage() + "' width = '200' height = '200'> </div>" +
                 "</div>";

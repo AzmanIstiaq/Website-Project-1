@@ -288,8 +288,8 @@ public class PageST2B implements Handler {
         for (String selected : preference) {
             html = html + "<th>" + selected + "</th>";
         }
-        html = html +"<th>Loss difference</th>";
-        html = html + "<th>The money difference overtime from start to end year</th></tr>";
+        html = html +"<th>Loss difference (for PER KG)</th>";
+        html = html + "<th>The money difference overtime from start to end year PER KG</th></tr>";
 
         Set<String> data = new HashSet<>();
 
