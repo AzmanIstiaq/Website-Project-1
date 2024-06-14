@@ -130,8 +130,13 @@ public class JDBCConnection {
 
                 for (Personas persona12 : personas) {
                     if (persona12.getName().equals(name) && persona12.getImage().equals(image)) {
-                        persona12.addNeed(needs);
-                        persona12.addGoal(goals);
+
+                        if (!persona12.getNeeds().contains(needs)) {
+                           persona12.addNeed(needs);
+                        }
+                        if (!persona12.getGoals().contains(goals)) {
+                            persona12.addGoal(goals);
+                        }
 
                     isFound = true;
                     break;
