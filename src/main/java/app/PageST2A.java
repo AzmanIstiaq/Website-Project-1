@@ -261,7 +261,19 @@ public class PageST2A implements Handler {
                         "LEFT JOIN CountryLossData cld_start ON c.m49Code = cld_start.m49code AND cld_start.year = " + start + " " +
                         "LEFT JOIN CountryLossData cld_end ON c.m49Code = cld_end.m49code AND cld_end.year = " + end + " "+
                         "WHERE c.countryName IN (" + allCountries + ")" + " " +
-                        "GROUP BY c.countryName, cm.commodityName, cld_start.activity, cld_start.stage, cld_start.cause";
+                        "GROUP BY c.countryName";
+                        if (preference.contains("Commodity")) {
+                            query += ", cm.commodityName";
+                    }
+                        if (preference.contains("Activity")) {
+                            query += ", cld_start.activity";
+                    }
+                        if (preference.contains("Supply Stage")) {
+                            query += ", cld_start.stage";
+                    }
+                        if (preference.contains("Cause")) {
+                            query += ", cld_start.cause";
+                    }
         
             
         
