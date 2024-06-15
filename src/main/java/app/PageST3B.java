@@ -365,8 +365,8 @@ public class PageST3B implements Handler {
 
 "GROUP BY foodwaste.foodGroupName, foodloss.count, foodwaste.count12 ORDER BY " +
 "CASE WHEN foodwaste.foodGroupCode = (SELECT foodGroupCode FROM commodity WHERE commodityName = '" + commodity + "') " +
-         "THEN 0 ELSE 1 END, sim LIMIT 5 + 1;";
-
+         "THEN 0 ELSE 1 END, sim LIMIT 5 + 1;";  
+// WAS SEEN ON W3SCHOOLS WEBSITE: www.w3schools.com. (n.d.). SQL CASE Statement. [online] Available at: https://www.w3schools.com/sql/sql_case.asp.
 
             // Get Result
             ResultSet results = statement.executeQuery(query);
