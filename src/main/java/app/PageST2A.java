@@ -256,8 +256,8 @@ public class PageST2A implements Handler {
                                 }
 
             query += " FROM Country c " +
-                        "JOIN ConnectedTo AS h ON c.m49Code = h.m49Code " +
-                        "JOIN Commodity AS cm ON h.cpcCode = cm.cpcCode " +
+                        "JOIN CountryLossData AS co ON c.m49Code = co.m49Code " +
+                        "JOIN Commodity AS cm ON co.cpcCode = cm.cpcCode " +
                         "LEFT JOIN CountryLossData cld_start ON c.m49Code = cld_start.m49code AND cld_start.year = " + start + " " +
                         "LEFT JOIN CountryLossData cld_end ON c.m49Code = cld_end.m49code AND cld_end.year = " + end + " "+
                         "WHERE c.countryName IN (" + allCountries + ")" + " " +
