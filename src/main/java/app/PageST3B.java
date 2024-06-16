@@ -303,7 +303,7 @@ public class PageST3B implements Handler {
         else if (sim.equals("The ratio of food loss to food waste")) {
             String query = 
             "SELECT foodwaste.foodGroupName, (foodloss.count/foodwaste.count12) AS ratio, " +
-    "CASE WHEN ABS((foodloss.count/foodwaste.count12) - (foodloss12.count/foodwaste12.count123)) > 100 THEN 100 ELSE ABS((foodloss.count/foodwaste.count12) - (foodloss12.count/foodwaste12.count123)) END AS sim " +
+    "ABS((foodloss.count/foodwaste.count12) - (foodloss12.count/foodwaste12.count123)) AS sim " +
 "FROM " +
 "(SELECT AVG(f1.lossPercentage) AS count, f.foodGroupName " +
 "FROM FOODLOSSDATA AS f1 " +
@@ -312,32 +312,21 @@ public class PageST3B implements Handler {
 "WHERE c.foodGroupCode IN ( " +
 "SELECT foodGroupCode " +
 "FROM commodity " +
-"WHERE commodityName = '" + commodity + "')" + 
-"OR (   c.foodGroupCode IN ( " +
-    "SELECT foodGroupCode " +
-    "FROM commodity " +
-    "WHERE commodityName != '" + commodity + "') AND f1.stage NOT IN ('Retail', 'Wholesale', 'Households')) " +
+"WHERE commodityName != '" + commodity + "' " +
+"AND f1.stage NOT IN ('Retail', 'Wholesale', 'Households', 'Trader')) " +
 "GROUP BY f.foodGroupName) AS foodloss " +
+
 "JOIN " +
 
-"(    SELECT AVG(lossPercentage) AS count12, f.foodGroupName, c.foodGroupCode " +
+"(SELECT AVG(lossPercentage) AS count12, f.foodGroupName, c.foodGroupCode " +
 "FROM FOODLOSSDATA AS f1 " +
 "JOIN commodity AS c ON c.cpcCode = f1.cpcCode " +
 "JOIN foodGroup AS f ON f.foodGroupcpc = c.foodGroupcode " +
-"WHERE " +
-"c.foodGroupCode IN " +
-    "(SELECT foodGroupCode " +
-    "FROM commodity " +
-    "WHERE commodityName != '" + commodity + "') OR (c.foodGroupCode IN ( " +
-    "SELECT foodGroupCode " +
-    "FROM commodity " +
-    "WHERE commodityName != '" + commodity + "')) AND f1.stage IN ('Retail', 'Wholesale', 'Households') " +
+"WHERE commodityName != '" + commodity + "' AND f1.stage IN ('Retail', 'Wholesale', 'Households', 'Trader') " +
 "GROUP BY f.foodGroupName) AS foodwaste " +
 "ON foodloss.foodGroupName = foodwaste.foodGroupName " +
 
 "LEFT JOIN " +
-
-
 "(SELECT AVG(f1.lossPercentage) AS count, f.foodGroupName AS foodGroupName " +
     "FROM FOODLOSSDATA AS f1 " +
     "JOIN commodity AS c ON c.cpcCode = f1.cpcCode " +
@@ -345,10 +334,10 @@ public class PageST3B implements Handler {
     "WHERE c.foodGroupCode IN ( " +
         "SELECT foodGroupCode " +
         "FROM commodity " +
-        "WHERE commodityName = '" + commodity + "')" + 
-        "AND f1.stage NOT IN ('Retail', 'Wholesale', 'Households') " +
+        "WHERE commodityName = '" + commodity + "') " +
+        "AND f1.stage NOT IN ('Retail', 'Wholesale', 'Households', 'Trader') " +
     "GROUP BY f.foodGroupName) AS foodloss12 " +
-"left JOIN  " +
+"LEFT JOIN " +
 "(SELECT AVG(f1.lossPercentage) AS count123, f.foodGroupName AS foodGroupName " +
     "FROM FOODLOSSDATA AS f1 " +
     "JOIN commodity AS c ON c.cpcCode = f1.cpcCode " +
@@ -356,16 +345,15 @@ public class PageST3B implements Handler {
     "WHERE c.foodGroupCode IN ( " +
         "SELECT foodGroupCode " +
         "FROM commodity " +
-        "WHERE commodityName = '" + commodity + "')" + 
-        "AND f1.stage IN ('Retail', 'Wholesale', 'Households') " +
+        "WHERE commodityName = '" + commodity + "') " +
+        "AND f1.stage IN ('Retail', 'Wholesale', 'Households', 'Trader') " +
     "GROUP BY f.foodGroupName) AS foodwaste12 " +
         
 
 
-
 "GROUP BY foodwaste.foodGroupName, foodloss.count, foodwaste.count12 ORDER BY " +
-"CASE WHEN foodwaste.foodGroupCode = (SELECT foodGroupCode FROM commodity WHERE commodityName = '" + commodity + "') " +
-         "THEN 0 ELSE 1 END, sim LIMIT " + number  +"+ 1;";  
+"sim LIMIT " + number + " +1"; 
+
 // THE IF ELSE FOR SQL WAS SEEN ON W3SCHOOLS WEBSITE: www.w3schools.com. (n.d.). SQL CASE Statement. [online] Available at: https://www.w3schools.com/sql/sql_case.asp.
 
             // Get Result
