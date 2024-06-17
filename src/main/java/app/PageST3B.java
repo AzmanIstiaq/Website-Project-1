@@ -302,8 +302,9 @@ public class PageST3B implements Handler {
         }
         else if (sim.equals("The ratio of food loss to food waste")) {
             String query = 
-            "SELECT foodwaste.foodGroupName, (foodloss.count/foodwaste.count12) AS ratio, " +
-    "ABS((foodloss.count/foodwaste.count12) - (foodloss12.count/foodwaste12.count123)) AS sim " +
+            
+"SELECT foodwaste.foodGroupName, (foodloss.count/foodwaste.count12) AS ratio, " +
+"ABS((foodloss.count/foodwaste.count12) - (foodloss12.count/foodwaste12.count123)) AS sim " +
 "FROM " +
 "(SELECT AVG(f1.lossPercentage) AS count, f.foodGroupName " +
 "FROM FOODLOSSDATA AS f1 " +
@@ -312,9 +313,9 @@ public class PageST3B implements Handler {
 "WHERE c.foodGroupCode IN ( " +
 "SELECT foodGroupCode " +
 "FROM commodity " +
-"WHERE commodityName != '" + commodity + "' " +
-"AND f1.stage NOT IN ('Retail', 'Wholesale', 'Households', 'Trader')) " +
-"GROUP BY f.foodGroupName) AS foodloss " +
+"WHERE commodityName != '" + commodity + "') " +
+"AND f1.stage IN ('Harvest', 'Farm', 'Storage') " +
+"GROUP BY f.foodGroupName) AS foodloss  " +
 
 "JOIN " +
 
@@ -322,37 +323,37 @@ public class PageST3B implements Handler {
 "FROM FOODLOSSDATA AS f1 " +
 "JOIN commodity AS c ON c.cpcCode = f1.cpcCode " +
 "JOIN foodGroup AS f ON f.foodGroupcpc = c.foodGroupcode " +
-"WHERE commodityName != '" + commodity + "' AND f1.stage IN ('Retail', 'Wholesale', 'Households', 'Trader') " +
+"WHERE c.foodgroupcode IN ( " +
+"SELECT foodgroupcode FROM commodity " +
+"WHERE commodityName != '" + commodity + "') AND f1.stage NOT IN ('Harvest', 'Farm', 'Storage') " +
 "GROUP BY f.foodGroupName) AS foodwaste " +
 "ON foodloss.foodGroupName = foodwaste.foodGroupName " +
 
 "LEFT JOIN " +
+
 "(SELECT AVG(f1.lossPercentage) AS count, f.foodGroupName AS foodGroupName " +
-    "FROM FOODLOSSDATA AS f1 " +
-    "JOIN commodity AS c ON c.cpcCode = f1.cpcCode " +
-    "JOIN foodGroup AS f ON f.foodGroupcpc = c.foodGroupcode " +
-    "WHERE c.foodGroupCode IN ( " +
-        "SELECT foodGroupCode " +
-        "FROM commodity " +
-        "WHERE commodityName = '" + commodity + "') " +
-        "AND f1.stage NOT IN ('Retail', 'Wholesale', 'Households', 'Trader') " +
-    "GROUP BY f.foodGroupName) AS foodloss12 " +
-"LEFT JOIN " +
+"FROM FOODLOSSDATA AS f1 " +
+"JOIN commodity AS c ON c.cpcCode = f1.cpcCode " +
+"JOIN foodGroup AS f ON f.foodGroupcpc = c.foodGroupcode " +
+"WHERE c.foodgroupcode IN ( " +
+"SELECT foodgroupcode FROM commodity " +
+"WHERE commodityName = '" + commodity + "') " +
+    "AND f1.stage IN ('Harvest', 'Farm', 'Storage') " +
+"GROUP BY f.foodGroupName) AS foodloss12  " +
+"LEFT JOIN  " +
 "(SELECT AVG(f1.lossPercentage) AS count123, f.foodGroupName AS foodGroupName " +
-    "FROM FOODLOSSDATA AS f1 " +
-    "JOIN commodity AS c ON c.cpcCode = f1.cpcCode " +
-    "JOIN foodGroup AS f ON f.foodGroupcpc = c.foodGroupcode " +
-    "WHERE c.foodGroupCode IN ( " +
-        "SELECT foodGroupCode " +
-        "FROM commodity " +
-        "WHERE commodityName = '" + commodity + "') " +
-        "AND f1.stage IN ('Retail', 'Wholesale', 'Households', 'Trader') " +
-    "GROUP BY f.foodGroupName) AS foodwaste12 " +
-        
+"FROM FOODLOSSDATA AS f1 " +
+"JOIN commodity AS c ON c.cpcCode = f1.cpcCode " +
+"JOIN foodGroup AS f ON f.foodGroupcpc = c.foodGroupcode " +
+"WHERE c.foodgroupcode IN ( " +
+"SELECT foodgroupcode FROM commodity " +
+"WHERE commodityName = '" + commodity + "') " +
+    "AND f1.stage NOT IN ('Harvest', 'Farm', 'Storage') " +
+"GROUP BY f.foodGroupName) AS foodwaste12  " +
 
+"ORDER BY  " +
+"sim LIMIT " + number +" + 1;";
 
-"GROUP BY foodwaste.foodGroupName, foodloss.count, foodwaste.count12 ORDER BY " +
-"sim LIMIT " + number + " +1"; 
 
 // THE IF ELSE FOR SQL WAS SEEN ON W3SCHOOLS WEBSITE: www.w3schools.com. (n.d.). SQL CASE Statement. [online] Available at: https://www.w3schools.com/sql/sql_case.asp.
 
@@ -365,15 +366,15 @@ public class PageST3B implements Handler {
                 if (counter == 1) {
                 String record1 = "<tr>" +
                 "<td><b>Your selected food commodity's (" + commodity + "'s) food group: </b>" + results.getString("foodGroupName") + "</td>" +
-                "<td>" + results.getInt("ratio") + "</td>" +
+                "<td>" + (results.getDouble("ratio")) + "</td>" +
                 "<td>"  + "</td>";
                 record.add(record1);
                 }
                 else {
                  String record1 = "<tr>" +
                 "<td><b>Food group for comparison: </b>" + results.getString("foodGroupName") + "</td>" +
-                "<td>" + (results.getInt("ratio")) + "</td>" +
-                "<td>" + Math.round(results.getDouble("sim")) + "</td>";
+                "<td>" + (results.getDouble("ratio")) + "</td>" +
+                "<td>" + (results.getDouble("sim")) + "</td>";
                 record.add(record1);   
                 }
             }
