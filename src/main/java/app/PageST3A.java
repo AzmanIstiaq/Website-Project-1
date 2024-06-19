@@ -61,7 +61,7 @@ public class PageST3A implements Handler {
                 // Add Div for page Content
                 html = html + "<div class='content'>";
                 html = html + "<h2>Yearly comparison by Countries</h2>";
-                html = html + "<form action='/page2A.html' method='post'>";
+                html = html + "<form action='/page3A.html' method='post'>";
         
                 JDBCConnection jdbc = new JDBCConnection();
                 ArrayList<Integer> years = jdbc.getYear();
@@ -72,6 +72,7 @@ public class PageST3A implements Handler {
                 html = html + "   <div class='form-group'>";
                 html = html + "      <label for='year_drop'>Select the year:</label>";
                 html = html + "      <select id='year_drop' name='year_drop'>";
+                html = html + "<option value=\"\" selected disabled hidden>--Select--</option>";
                 
                 for (int year : years) {
                     html = html + " <option>" + year + "</option>";
@@ -80,42 +81,45 @@ public class PageST3A implements Handler {
                 html = html + "   </div>";
         
                 html = html + "   <div class='form-group'>";
-                html = html + "      <label for='countryname_drop'>Select Country:</label>";
-                html = html + "      <select id='countryname_drop' name='countryname_drop'>";
-                        
+                html = html + "      <label for='countryregionname_drop'>Select Country/Region:</label>";
+                html = html + "      <select id='countryregionname_drop' name='countryregionname_drop'>";
+                html = html + "<option value=\"\" selected disabled hidden>--Select--</option>";
+                html = html + "<option disabled class='disabled-options'>Country</option>";      
                 for (String countryName : country) {
                     html = html + " <option>" + countryName + "</option>";
                 }
-                html = html + "</select>"; 
-                html = html + "</div>";
-
-                html = html + "   <div class='form-group'>";
-                html = html + "      <label for='regionname_drop'>Select Region:</label>";
-                html = html + "      <select id='regionname_drop' name='regionname_drop'>";
-                        
+                html = html + "<option disabled class='disabled-options'>Region</option>"; 
                 for (String regionName : region) {
                     html = html + " <option>" + regionName + "</option>";
                 }
                 html = html + "</select>"; 
                 html = html + "</div>";
+
         
                 html = html + "   <div class='form-group'>";
                 html = html + "      <label for='similarity_drop'>Similarity by:</label>";
                 html = html + "      <select id='similarity_drop' name='similarity_drop'>";
+                html = html + "<option value=\"\" selected disabled hidden>--Select--</option>";
                         
                 html = html + " <option>" + "Foods products they have in common" + "</option>";
                 html = html + " <option>" + "Overall percentage of food loss/waste" + "</option>";
                 html = html + " <option>" + "Both common food products and their loss/waste percentage (for countries only)" + "</option>";
                 html = html + "</select>"; 
                 html = html + "</div>";
-        
+
                 html = html + "   <div class='form-group'>";
-                html = html + "      <label for='order_drop'>Select the order:</label>";
-                html = html + "      <select id='order_drop' name='order_drop'>";
-                    html = html + " <option>" + "Ascending" + "</option>";
-                    html = html + " <option>" + "Descending" + "</option>";
-                    html = html + "</select>"; 
-                
+                html = html + "      <label for='similaritybased_drop'>Similarity based on:</label>";
+                html = html + "      <select id='similaritybased_drop' name='similaritybased_drop'>";
+                html = html + "<option value=\"\" selected disabled hidden>--Select--</option>";
+                        
+                html = html + " <option>" + "Absolute" + "</option>";
+                html = html + " <option>" + "Level of Overlap" + "</option>";
+                html = html + "</select>"; 
+                html = html + "</div>";
+
+                html = html + "   <div class='form-group'>";
+                html = html + "      <label for='number_textbox'>Number of Similar Region/Country</label>";
+                html = html + "      <input class='form-control' id='number_textbox' name='number_textbox'>";
                 html = html + "   </div>";
         
                 html = html + "   <button type='submit' class='btn btn-primary'>Submit</button>";
@@ -124,14 +128,15 @@ public class PageST3A implements Handler {
         
         
                 String year_drop = context.formParam("year_drop");
-                List<String> countryname_drop = context.formParams("countryname_drop");
-                List<String> similarity = context.formParams("similarity_drop");
-                String order_drop = context.formParam("order_drop");
-                List<String> regionname_drop = context.formParams("regionname_drop");
+                List<String> countryregionname_drop = context.formParams("countryregionname_drop");
+                List<String> similarity_drop = context.formParams("similarity_drop");
+                List<String> similaritybased_drop = context.formParams("similaritybased_drop");
+
+
                
-                if (year_drop != null && year_drop != null && !countryname_drop.isEmpty() && !similarity.isEmpty()) {
+                if (year_drop != null && !similarity_drop.isEmpty() && similaritybased_drop.isEmpty() && !countryregionname_drop.isEmpty()) {
                     if (Integer.valueOf(year_drop) < Integer.valueOf(year_drop)) {
-                       html = html + outputData(year_drop, year_drop, countryname_drop, similarity, order_drop);
+                       html = html + outputData(year_drop, year_drop, countryregionname_drop, similarity_drop);
                     }
                     else {
                      html = html + "<h3><b>Select valid years (make sure end year is bigger than start year)</b></h3>";
@@ -161,10 +166,10 @@ public class PageST3A implements Handler {
                 context.html(html);
             }
         
-            public String outputData(String start, String end, List<String> countries, List<String> preference, String order) {
+            public String outputData(String start, String end, List<String> countries, List<String> preference) {
                 String html = "<h2> Loss Percent Analysis </h2>";
             
-                ArrayList<String> lossPercentageDiff = getDiff(start, end, countries, preference, order);
+                ArrayList<String> lossPercentageDiff = getDiff(start, end, countries, preference);
             
                     html += "<table><tr>" +
                             "<th>Country</th>" +
@@ -200,7 +205,7 @@ public class PageST3A implements Handler {
             
         
         
-            public ArrayList<String> getDiff(String start, String end, List<String> countries, List<String> preference, String order) {
+            public ArrayList<String> getDiff(String start, String end, List<String> countries, List<String> preference) {
                 ArrayList<String> diff = new ArrayList<>();
                 ArrayList<String> naResults = new ArrayList<>();
                 
