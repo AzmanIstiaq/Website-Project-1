@@ -1,7 +1,6 @@
 package app;
 
 import java.util.ArrayList;
-import java.util.Base64;
 
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
