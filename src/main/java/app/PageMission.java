@@ -46,7 +46,17 @@ public class PageMission implements Handler {
 
         // Add the topnav
         // This uses a Java v15+ Text Block
-        html = html + getTopNav();
+
+        html = html + """
+            <div class='topnav'>
+                <a href='/'>Homepage</a>
+                <a href='mission.html'>Our Mission</a>
+                <a href='page2A.html'>Sub Task 2.A</a>
+                <a href='page2B.html'>Sub Task 2.B</a>
+                <a href='page3A.html'>Sub Task 3.A</a>
+                <a href='page3B.html'>Sub Task 3.B</a>
+            </div>
+        """;
 
         // Add header content block
         html = html + """
@@ -74,9 +84,9 @@ public class PageMission implements Handler {
             """;
 
             html = html + "<div class= 'worldmap'>" +
-                    "<div class = 'image'> <img class = 'map' src = worldmap.jpg width = '400' height = '200'> </div>" +
+                    "<div class = 'image'> <img class = 'map' src = worldmap.jpg width = '500' height = '250'> </div>" +
                 "</div>";
-            html = html + "<br></br><br></br>";
+            html = html + "<br></br>";
 
         html = html + "<br></br><h2> Steps on how to use the website </h2>";
         html = html + """
@@ -97,7 +107,10 @@ public class PageMission implements Handler {
                 </ol><br></br>
                 """;
 
-
+                html = html + "<div class= 'apple'>" +
+                "<div class = 'image'> <img class = 'apple' src = apple.PNG width = '550' height = '275'> </div>" +
+            "</div>";
+            html = html + "<br></br>";
 
         JDBCConnection jdbc = new JDBCConnection();
         ArrayList<Student> student1234 = jdbc.getStudent();
@@ -164,21 +177,7 @@ public class PageMission implements Handler {
     }
 
 
-    public static String getTopNav() {
-        String html = "";
-
-        html = html + """
-            <div class='topnav'>
-                <a href='/'>Homepage</a>
-                <a href='mission.html'>Our Mission</a>
-                <a href='page2A.html'>Sub Task 2.A</a>
-                <a href='page2B.html'>Sub Task 2.B</a>
-                <a href='page3A.html'>Sub Task 3.A</a>
-                <a href='page3B.html'>Sub Task 3.B</a>
-            </div>
-        """;
-        return html;
-    }
+    
     
 
 }
