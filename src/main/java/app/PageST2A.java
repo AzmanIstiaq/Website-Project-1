@@ -58,10 +58,10 @@ public class PageST2A implements Handler {
             <div class='topnav'>
                 <a href='/'>Homepage</a>
                 <a href='mission.html'>Our Mission</a>
-                <a href='page2A.html'>Sub Task 2.A</a>
-                <a href='page2B.html'>Sub Task 2.B</a>
-                <a href='page3A.html'>Sub Task 3.A</a>
-                <a href='page3B.html'>Sub Task 3.B</a>
+                <a href='page2A.html'>Country Yearly Comparison</a>
+                <a href='page2B.html'>Food Group Yearly Comparison</a>
+                <a href='page3A.html'>Country Similarity</a>
+                <a href='page3B.html'>Food Group Similarity</a>
             </div>
         """;
 
@@ -74,7 +74,7 @@ public class PageST2A implements Handler {
 
         // Add Div for page Content
         html = html + "<div class='content'>";
-        html = html + "<h2>Yearly comparison by Countries</h2>";
+        html = html + "<h2>Yearly Analysis by Countries</h2>";
         html = html + "<form action='/page2A.html' method='post'>";
 
         JDBCConnection jdbc = new JDBCConnection();
