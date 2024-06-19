@@ -15,6 +15,8 @@ body {
 
 /* Header (div) formatting */
 .header {
+   font-family: "Poppins", sans-serif;
+   font-weight: 500;
    padding: 10px;
    text-align: center;
    background-color: grey;
@@ -144,4 +146,7 @@ img.top-image {
 }
 
 /* DESIGN FOR THE MISSION PAGE HAS ELEMENTS FROM W3SCHOOLS: W3Schools (2019). How To Make a Website. [online] W3schools.com. Available at: https://www.w3schools.com/howto/howto_make_a_website.asp. */
-
+.disabled-options {
+  font-size: large;
+  font-weight: 800;
+}
