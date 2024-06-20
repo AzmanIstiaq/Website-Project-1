@@ -91,6 +91,7 @@ img.top-image {
   color: black;
   justify-content: center;
   text-align: center;
+  margin-top: 60px;
   /* background-color: rgb(224, 212, 212); */
  }
 
@@ -111,6 +112,7 @@ img.top-image {
   color: black;
   justify-content: center;
   text-align: center;
+  margin-top: 40px;
   /* background-color: rgb(224, 212, 212); */
  }
 
@@ -124,7 +126,7 @@ img.top-image {
  }
 
  .personasbox {
-  display: flex;
+  /* display: flex; */
   flex-wrap: wrap;
   justify-content: center;
   text-align: center;
@@ -146,7 +148,7 @@ img.top-image {
 
  .pheader {
   text-align: center;
-  justify-content: center;
+  margin-bottom: 10px;
  }
  /* #foodlosspicture {
   max-width: 60%;

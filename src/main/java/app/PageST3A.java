@@ -62,6 +62,12 @@ public class PageST3A implements Handler {
             </div>
         """;
 
+        html = html + """
+            <div class='header'>
+                <h1>Country Similarity</h1>
+            </div>
+        """;
+
                 // Add Div for page Content
                 html = html + "<div class='content'>";
                 html = html + "<h2>Yearly comparison by Countries</h2>";
@@ -156,10 +162,15 @@ public class PageST3A implements Handler {
         
                 // Footer
                 html = html + """
-                    <div class='footer'>
-                        <p>COSC2803 - Studio Project Starter Code (Apr24)</p>
-                    </div>
-                """;
+            <div class='footer'>
+                <h2>Links to other pages</h2>
+                <a href ='/'>Homepage</a>
+                <a href='mission.html'>Our Mission</a>
+                <a href='page2A.html'>Country Yearly Comparison</a>
+                <a href='page2B.html'>Food Group Yearly Comparison</a>
+                <a href='page3B.html'>Food Group Similarity</a>
+            </div>
+        """;
         
                 // Finish the HTML webpage
                 html = html + "</body>" + "</html>";

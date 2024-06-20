@@ -110,7 +110,12 @@ public class PageIndex implements Handler {
         // Footer
         html = html + """
             <div class='footer'>
-                <p>COSC2803 - Studio Project Starter Code (Apr24)</p>
+                <h2>Links to other pages</h2>
+                <a href ='mission.html'>Our Mission</a>
+                <a href='page2A.html'>Country Yealy Comparison</a>
+                <a href='page2B.html'>Food Group Yealy Comparison</a>
+                <a href='page3A.html'>Country Similarity</a>
+                <a href='page3B.html'>Food Group Similarity</a>
             </div>
         """;
 

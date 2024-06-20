@@ -107,28 +107,23 @@ public class PageMission implements Handler {
                 loss data, otherwise error messages will come.</li>
                 <li> The data will be presented in tables, where each choice that you enter, will be clearly visible 
                 unless the data is not available.
-                </ol><br></br></div>
+                </ol></div>
                 """;
 
                 html = html + "<div class= 'apple'>" +
                 "<div class = 'image'> <img class = 'apple' src = apple.PNG width = '550' height = '275'> </div>" +
             "</div>";
-            html = html + "</div><br></br>";
+            html = html + "</div>";
 
         JDBCConnection jdbc = new JDBCConnection();
-        ArrayList<Student> student1234 = jdbc.getStudent();
-        html = html + "<br><p><b>Authors</b>:<br> ";
-        for (Student student: student1234) {
-            html = html + student.getStudentName() + ", " + student.getStudentID() + "<br>";
-        }
-        html = html + "</p>";
         // html = html + "</div>";
         
         
 
         ArrayList<Personas> personas123 = jdbc.getPersonas();
+        html = html + "<h2 class = 'pheader'> Personas </h2>";    
         html = html + "<div class='personasbox'>";
-        html = html + "<h2> Personas </h2>";         
+             
 
         
         for (Personas persona1234 : personas123) {
@@ -158,16 +153,23 @@ public class PageMission implements Handler {
 
         
         html = html + "</div>";
+
+        ArrayList<Student> student1234 = jdbc.getStudent();
+        html = html + "<br><p><b>Authors</b>:<br> ";
+        for (Student student: student1234) {
+            html = html + student.getStudentName() + ", " + student.getStudentID() + "<br>";
+        }
+        html = html + "</p>";
         // html = html + "</div>";
         // Footer
         html = html + """
             <div class='footer'>
                 <h2>Links to other pages</h2>
                 <a href ='/'>Homepage</a>
-                <a href='page2A.html'>Sub Task 2.A</a>
-                <a href='page2B.html'>Sub Task 2.B</a>
-                <a href='page3A.html'>Sub Task 3.A</a>
-                <a href='page3B.html'>Sub Task 3.B</a>
+                <a href='page2A.html'>Country Yealy Comparison</a>
+                <a href='page2B.html'>Food Group Yealy Comparison</a>
+                <a href='page3A.html'>Country Similarity</a>
+                <a href='page3B.html'>Food Group Similarity</a>
             </div>
         """;
         

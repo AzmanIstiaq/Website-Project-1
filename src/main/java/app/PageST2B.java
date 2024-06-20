@@ -66,7 +66,7 @@ public class PageST2B implements Handler {
         // Add header content block
         html = html + """
             <div class='header'>
-                <h1>Subtask 2.B</h1>
+                <h1>Food Group Yearly Comparison</h1>
             </div>
         """;
 
@@ -163,7 +163,12 @@ public class PageST2B implements Handler {
         // Footer
         html = html + """
             <div class='footer'>
-                <p>COSC2803 - Studio Project Starter Code (Apr24)</p>
+                <h2>Links to other pages</h2>
+                <a href ='/'>Homepage</a>
+                <a href='mission.html'>Our Mission</a>
+                <a href='page2A.html'>Country Yearly Comparison</a>
+                <a href='page3A.html'>Country Similarity</a>
+                <a href='page3B.html'>Food Group Similarity</a>
             </div>
         """;
 

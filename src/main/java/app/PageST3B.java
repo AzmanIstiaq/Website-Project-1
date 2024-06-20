@@ -68,7 +68,7 @@ public class PageST3B implements Handler {
         // Add header content block
         html = html + """
             <div class='header'>
-                <h1>Subtask 3.B</h1>
+                <h1>Food Group Similarity</h1>
             </div>
         """;
 
@@ -115,12 +115,17 @@ public class PageST3B implements Handler {
         String commodity_drop = context.formParam("commodity_drop");
 
         if (commodity_drop != null && sim_drop != null && (number_text != null && !number_text.isEmpty())){
-            if ((Integer.valueOf(number_text) <= 20 && Integer.valueOf(number_text) >= 0)) {
+
+            try {
+            if (Integer.valueOf(number_text) <= 20 && Integer.valueOf(number_text) >= 0) {
             html = html + outputRecord(commodity_drop, sim_drop, number_text);
             }
-            else if ((Integer.valueOf(number_text) > 20 || Integer.valueOf(number_text) < 0)){
+            else {
             html = html + "<h3>Select an appropriate amount of groups (0 - 20)</h3>";
             }
+        } catch (NumberFormatException e) {
+            html = html + "<h3>Select an appropriate amount of groups (0 - 20)</h3>";
+        }
         }
         else {
             html = html + "<h3>Please fill in all fields</h3>";
@@ -130,10 +135,14 @@ public class PageST3B implements Handler {
         // Footer
         html = html + """
             <div class='footer'>
-                <p>COSC2803 - Studio Project Starter Code (Apr24)</p>
-            </div>
+                <h2>Links to other pages</h2>
+                <a href ='/'>Homepage</a>
+                <a href='mission.html'>Our Mission</a>
+                <a href='page2A.html'>Country Yearly Comparison</a>
+                <a href='page2B.html'>Food Group Yearly Comparison</a>
+                <a href='page3A.html'>Country Similarity</a>
+                </div>
         """;
-
         // Finish the HTML webpage
         html = html + "</body>" + "</html>";
         
