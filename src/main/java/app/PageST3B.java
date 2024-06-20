@@ -322,10 +322,10 @@ public class PageST3B implements Handler {
         else if (sim.equals("The ratio of food loss to food waste")) {
             String query = 
             
-"SELECT foodwaste.foodGroupName, (foodloss.count/foodwaste.count12) AS ratio, " +
-"ABS((foodloss.count/foodwaste.count12) - (foodloss12.count/foodwaste12.count123)) AS sim, (foodloss12.count/foodwaste12.count123) AS actual, foodwaste.foodGroupCode "  +
+"SELECT unselectedFoodWaste.foodGroupName, (unselectedFoodLoss.avgFoodLoss/unselectedFoodWaste.avgFoodWaste) AS ratio, " +
+"ABS((unselectedFoodLoss.avgFoodLoss/unselectedFoodWaste.avgFoodWaste) - (selectedFoodLoss.avgFoodLoss1/selectedFoodWaste.avgFoodWaste1)) AS sim, (selectedFoodLoss.avgFoodLoss1/selectedFoodWaste.avgFoodWaste1) AS actual, unselectedFoodWaste.foodGroupCode "  +
 "FROM " +
-"(SELECT AVG(f1.lossPercentage) AS count, f.foodGroupName " +
+"(SELECT AVG(f1.lossPercentage) AS avgFoodLoss, f.foodGroupName " +
 "FROM FOODLOSSDATA AS f1 " +
 "JOIN commodity AS c ON c.cpcCode = f1.cpcCode " +
 "JOIN foodGroup AS f ON f.foodGroupcpc = c.foodGroupcode " +
@@ -334,23 +334,23 @@ public class PageST3B implements Handler {
 "FROM commodity " +
 "WHERE commodityName != '" + commodity + "') " +
 "AND f1.stage IN ('Harvest', 'Farm', 'Storage') " +
-"GROUP BY f.foodGroupName) AS foodloss  " +
+"GROUP BY f.foodGroupName) AS unselectedFoodLoss " +
 
 "JOIN " +
 
-"(SELECT AVG(lossPercentage) AS count12, f.foodGroupName, c.foodGroupCode " +
+"(SELECT AVG(lossPercentage) AS avgFoodWaste, f.foodGroupName, c.foodGroupCode " +
 "FROM FOODLOSSDATA AS f1 " +
 "JOIN commodity AS c ON c.cpcCode = f1.cpcCode " +
 "JOIN foodGroup AS f ON f.foodGroupcpc = c.foodGroupcode " +
 "WHERE c.foodgroupcode IN ( " +
 "SELECT foodgroupcode FROM commodity " +
 "WHERE commodityName != '" + commodity + "') AND f1.stage NOT IN ('Harvest', 'Farm', 'Storage') " +
-"GROUP BY f.foodGroupName) AS foodwaste " +
-"ON foodloss.foodGroupName = foodwaste.foodGroupName " +
+"GROUP BY f.foodGroupName) AS unselectedFoodWaste " +
+"ON unselectedFoodLoss.foodGroupName = unselectedFoodWaste.foodGroupName " +
 
 "LEFT JOIN " +
 
-"(SELECT AVG(f1.lossPercentage) AS count, f.foodGroupName AS foodGroupName " +
+"(SELECT AVG(f1.lossPercentage) AS avgFoodLoss1, f.foodGroupName AS foodGroupName " +
 "FROM FOODLOSSDATA AS f1 " +
 "JOIN commodity AS c ON c.cpcCode = f1.cpcCode " +
 "JOIN foodGroup AS f ON f.foodGroupcpc = c.foodGroupcode " +
@@ -358,9 +358,9 @@ public class PageST3B implements Handler {
 "SELECT foodgroupcode FROM commodity " +
 "WHERE commodityName = '" + commodity + "') " +
     "AND f1.stage IN ('Harvest', 'Farm', 'Storage') " +
-"GROUP BY f.foodGroupName) AS foodloss12  " +
+"GROUP BY f.foodGroupName) AS selectedFoodLoss  " +
 "LEFT JOIN  " +
-"(SELECT AVG(f1.lossPercentage) AS count123, f.foodGroupName AS foodGroupName " +
+"(SELECT AVG(f1.lossPercentage) AS avgFoodWaste1, f.foodGroupName AS foodGroupName " +
 "FROM FOODLOSSDATA AS f1 " +
 "JOIN commodity AS c ON c.cpcCode = f1.cpcCode " +
 "JOIN foodGroup AS f ON f.foodGroupcpc = c.foodGroupcode " +
@@ -368,9 +368,9 @@ public class PageST3B implements Handler {
 "SELECT foodgroupcode FROM commodity " +
 "WHERE commodityName = '" + commodity + "') " +
     "AND f1.stage NOT IN ('Harvest', 'Farm', 'Storage') " +
-"GROUP BY f.foodGroupName) AS foodwaste12  " +
+"GROUP BY f.foodGroupName) AS selectedFoodWaste  " +
 
-"WHERE foodwaste.foodgroupcode NOT IN ( " + 
+"WHERE unselectedFoodWaste.foodgroupcode NOT IN ( " + 
     "SELECT foodgroupcode FROM commodity " +
     "WHERE commodityName = '" + commodity + "') " +
 
@@ -430,9 +430,9 @@ public class PageST3B implements Handler {
             statement.setQueryTimeout(30);
             // The Query
             if (chosen.equals("The ratio of food loss to food waste")) {
-            String query = "SELECT foodwaste12.foodGroupName, (foodloss12.count/foodwaste12.count123) AS ratio" +
+            String query = "SELECT selectedFoodWaste.foodGroupName, (selectedFoodLoss.avgFoodLoss1/selectedFoodWaste.avgFoodWaste1) AS ratio" +
                                 " FROM " +
-                                "(SELECT AVG(f1.lossPercentage) AS count, f.foodGroupName AS foodGroupName" + 
+                                "(SELECT AVG(f1.lossPercentage) AS avgFoodLoss1, f.foodGroupName AS foodGroupName" + 
                                 "    FROM FOODLOSSDATA AS f1" +
                                 "    JOIN commodity AS c ON c.cpcCode = f1.cpcCode" + 
                                 "    JOIN foodGroup AS f ON f.foodGroupcpc = c.foodGroupcode" + 
@@ -440,9 +440,9 @@ public class PageST3B implements Handler {
                                 "    SELECT foodgroupcode FROM commodity" +
                                 "    WHERE commodityName = '" + commodity + "')" +
                                 "    AND f1.stage IN ('Harvest', 'Farm', 'Storage')" + 
-                                "    GROUP BY f.foodGroupName) AS foodloss12 " +
+                                "    GROUP BY f.foodGroupName) AS selectedFoodLoss " +
                                 "LEFT JOIN " +
-                                "(SELECT AVG(f1.lossPercentage) AS count123, f.foodGroupName AS foodGroupName" +
+                                "(SELECT AVG(f1.lossPercentage) AS avgFoodWaste1, f.foodGroupName AS foodGroupName" +
                                 "    FROM FOODLOSSDATA AS f1" + 
                                 "    JOIN commodity AS c ON c.cpcCode = f1.cpcCode" +
                                 "    JOIN foodGroup AS f ON f.foodGroupcpc = c.foodGroupcode" +
@@ -450,7 +450,7 @@ public class PageST3B implements Handler {
                                 "    SELECT foodgroupcode FROM commodity" +
                                 "    WHERE commodityName = '" + commodity + "')" +
                                 "    AND f1.stage NOT IN ('Harvest', 'Farm', 'Storage')" +
-                                "    GROUP BY f.foodGroupName) AS foodwaste12 ";
+                                "    GROUP BY f.foodGroupName) AS selectedFoodWaste ";
             System.out.println(query);
 
             // Get Result
