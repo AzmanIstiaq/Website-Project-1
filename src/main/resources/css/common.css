@@ -85,14 +85,36 @@ img.top-image {
   color: black;
  }
  
- .personas {
+ .worldmap {
   flex: 60%;
-  padding: 20px; 
+  /* padding: 40px;  */
   color: black;
-  background-color: rgb(224, 212, 212);
+  justify-content: center;
+  text-align: center;
+  /* background-color: rgb(224, 212, 212); */
  }
 
  .combined {
+  display: flex;
+  flex-wrap: wrap;
+ }
+
+ .steps {
+  flex: 40%;
+  padding: 20px;
+  color: black;
+ }
+
+ .apple {
+  flex: 60%;
+  /* padding: 40px;  */
+  color: black;
+  justify-content: center;
+  text-align: center;
+  /* background-color: rgb(224, 212, 212); */
+ }
+
+ .combined1 {
   display: flex;
   flex-wrap: wrap;
  }
@@ -101,6 +123,31 @@ img.top-image {
   border : 1px solid black;
  }
 
+ .personasbox {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  text-align: center;
+ }
+
+ .persona {
+  margin-bottom: 10px;
+ }
+
+ .persona img.personapicture {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+ }
+
+ .persona ul {
+  list-style-type: none;
+ }
+
+ .pheader {
+  text-align: center;
+  justify-content: center;
+ }
  /* #foodlosspicture {
   max-width: 60%;
   max-height: 60%;

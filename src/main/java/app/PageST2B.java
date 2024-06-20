@@ -56,10 +56,10 @@ public class PageST2B implements Handler {
             <div class='topnav'>
                 <a href='/'>Homepage</a>
                 <a href='mission.html'>Our Mission</a>
-                <a href='page2A.html'>Sub Task 2.A</a>
-                <a href='page2B.html'>Sub Task 2.B</a>
-                <a href='page3A.html'>Sub Task 3.A</a>
-                <a href='page3B.html'>Sub Task 3.B</a>
+                <a href='page2A.html'>Country Yearly Comparison</a>
+                <a href='page2B.html'>Food Group Yearly Comparison</a>
+                <a href='page3A.html'>Country Similarity</a>
+                <a href='page3B.html'>Food Group Similarity</a>
             </div>
         """;
 
@@ -295,13 +295,15 @@ public class PageST2B implements Handler {
             // Get Result
             ResultSet results = statement.executeQuery(query);
 
-            boolean hasInfo = false;
+            
+            Set<String> fullGroups = new HashSet<>();
 
             // Process all of the results
             while (results.next()) {
-                hasInfo = true;
+                String groupName = results.getString("foodGroupName");
+                fullGroups.add(groupName);
                 String details = "<tr>" +
-                "<td>" + results.getString("foodGroupName") + "</td>";
+                "<td>" + groupName + "</td>";
                 for (String selected : preference) {
                     String selected1 = results.getString(selected);
                     if (selected1.equals("")) {
@@ -312,13 +314,25 @@ public class PageST2B implements Handler {
                 details = details + "<td>" + Math.round(results.getDouble("loss"))  + "%</td>";
                 details = details + "<td>$" + (Math.round(results.getDouble("moneyWasted"))) + "</td></tr>";
 
-            diff.add(details);
+                diff.add(details);
                 }
 
-                if (hasInfo == false) {
-                    String details1 = "<tr><td>No data is available for " + group;
+                            
+                for (String group2 : foodGroup) {
+                    if (!fullGroups.contains(group2)) {
+                    String details1 = "<tr><td>" + group2 + "</td>";
+                    
+                    for (String selected4 : preference) {
+                    details1 = details1 + "<td> N/A </td>";
+                    }
+
+                    details1 = details1 + "<td> N/A </td>";
+                    details1 = details1 + "<td> N/A </td>";
                     diff.add(details1);
                 }
+            }
+                
+            
             }   
                 
             }
@@ -391,13 +405,16 @@ public class PageST2B implements Handler {
                     // Get Result
                     ResultSet results = statement.executeQuery(query);
         
-                    boolean hasInfo = false;
+                    
+                    Set<String> fullGroups = new HashSet<>();
         
                     // Process all of the results
                     while (results.next()) {
-                        hasInfo = true;
+                        
+                        String groupName = results.getString("foodGroupName");
+                        fullGroups.add(groupName);
                         String details = "<tr>" +
-                        "<td>" + results.getString("foodGroupName") + "</td>";
+                        "<td>" + groupName + "</td>";
                         for (String selected : preference) {
                             String selected1 = results.getString(selected);
                             if (selected1.equals("")) {
@@ -411,10 +428,21 @@ public class PageST2B implements Handler {
                     diff.add(details);
                         }
         
-                        if (hasInfo == false) {
-                            String details1 = "<tr><td>No data is available for " + group;
+                        
+                        for (String group2 : foodGroup) {
+                            if (!fullGroups.contains(group2)) {
+                            String details1 = "<tr><td>" + group2 + "</td>";
+                            
+                            for (String selected4 : preference) {
+                            details1 = details1 + "<td> N/A </td>";
+                            }
+
+                            details1 = details1 + "<td> N/A </td>";
+                            details1 = details1 + "<td> N/A </td>";
                             diff.add(details1);
                         }
+                    }
+            
                         }
             }
             // Close the statement because we are done with it

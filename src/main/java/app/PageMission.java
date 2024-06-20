@@ -1,7 +1,6 @@
 package app;
 
 import java.util.ArrayList;
-import java.util.Base64;
 
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
@@ -55,10 +54,10 @@ public class PageMission implements Handler {
             <div class='topnav'>
                 <a href='/'>Homepage</a>
                 <a href='mission.html'>Our Mission</a>
-                <a href='page2A.html'>Sub Task 2.A</a>
-                <a href='page2B.html'>Sub Task 2.B</a>
-                <a href='page3A.html'>Sub Task 3.A</a>
-                <a href='page3B.html'>Sub Task 3.B</a>
+                <a href='page2A.html'>Country Yearly Comparison</a>
+                <a href='page2B.html'>Food Group Yearly Comparison</a>
+                <a href='page3A.html'>Country Similarity</a>
+                <a href='page3B.html'>Food Group Similarity</a>
             </div>
         """;
 
@@ -79,20 +78,20 @@ public class PageMission implements Handler {
             many people. According to <b>OzHarvest</b>, there is enough food that is made that can nourish 
             the entire world! Where one third of all food that is made is wasted. This is why we want to educate
             users on our website about this issue. Our website provides data of all ranges about the issue
-            of food loss and will make people know how exactly food loss is happening. We aim to inspire our
-            users to take action against this issue by becoming more informed about the problem, itself. We believe
-            this will be achieveable through the data that we provide to our users. We are trying our best to 
-            tackle this issue in the best way that we can, by inspiring individuals! We hope that others will
-            also be motivated to step forward and combat/fight against this issue. Even the smallest of actions can have a 
-            huge impact!</p><br></br><br></br>
+            of food loss and will make people know how exactly food loss is happening. Food loss is the decrease in the
+            amount of food due to decisions that occur in the supply stage. Where it is food that was aimed for the purpose
+            of eating but that is thrown away in the end. Causes of food loss can include inefficient packaging, issues 
+            in transport and ineffective storage, which all are linked to the supply stage.</p></div>
             """;
 
             html = html + "<div class= 'worldmap'>" +
                     "<div class = 'image'> <img class = 'map' src = worldmap.jpg width = '500' height = '250'> </div>" +
                 "</div>";
-            html = html + "<br></br>";
+            html = html + "</div>";
 
-        html = html + "<br></br><h2> Steps on how to use the website </h2>";
+            html = html + "<div class ='combined1'>";
+
+        html = html + "<div class = 'steps'><h2> Steps on how to use the website </h2>";
         html = html + """
                 <ol>
                 <li> Access any page through the elements on the Navigation bar </li>
@@ -108,13 +107,13 @@ public class PageMission implements Handler {
                 loss data, otherwise error messages will come.</li>
                 <li> The data will be presented in tables, where each choice that you enter, will be clearly visible 
                 unless the data is not available.
-                </ol><br></br>
+                </ol><br></br></div>
                 """;
 
                 html = html + "<div class= 'apple'>" +
                 "<div class = 'image'> <img class = 'apple' src = apple.PNG width = '550' height = '275'> </div>" +
             "</div>";
-            html = html + "<br></br>";
+            html = html + "</div><br></br>";
 
         JDBCConnection jdbc = new JDBCConnection();
         ArrayList<Student> student1234 = jdbc.getStudent();
@@ -123,16 +122,17 @@ public class PageMission implements Handler {
             html = html + student.getStudentName() + ", " + student.getStudentID() + "<br>";
         }
         html = html + "</p>";
-        html = html + "</div>";
+        // html = html + "</div>";
         
         
 
         ArrayList<Personas> personas123 = jdbc.getPersonas();
-        html = html + "<div class='personas'>";
+        html = html + "<div class='personasbox'>";
         html = html + "<h2> Personas </h2>";         
 
         
         for (Personas persona1234 : personas123) {
+            html = html + "<div class='persona'>";
             html = html + "<p><b><u> Name</u></b>: " + persona1234.getName() + "</p>";
             html = html + "<b> <u> Needs of " + persona1234.getName() + "</u></b>";
 
@@ -142,7 +142,7 @@ public class PageMission implements Handler {
             }
             html = html + "</ul>";
 
-            html = html + "<b> <u>Goals of " + persona1234.getName() + "</u></b>: ";
+            html = html + "<b> <u>Goals of " + persona1234.getName() + "</u></b> ";
 
             html = html + "<ul>";
             for (String goal : persona1234.getGoals()){
@@ -153,11 +153,12 @@ public class PageMission implements Handler {
             html = html + "<div class= 'image'>" +
                     "<div class = 'image'> <img class = 'personapicture' src = '" + persona1234.getImage() + "' width = '200' height = '200'> </div>" +
                 "</div>";
-            html = html + "<br></br>";
+            html = html + "</div><br></br>";
         }
 
+        
         html = html + "</div>";
-        html = html + "</div>";
+        // html = html + "</div>";
         // Footer
         html = html + """
             <div class='footer'>
