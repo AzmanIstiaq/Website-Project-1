@@ -51,17 +51,17 @@ public class PageIndex implements Handler {
         // This uses a Java v15+ Text Block
         html = html + """
             <div class='topnav'>
-                <div class='logo'>
+            <a href='/'><div class='logo'>
                 <img src='website-logo.png'>
-                </div>
-                <div class='navMenu'>
+            </div>
+            <div class='navMenu'>
                 <a href='/'>Homepage</a>
                 <a href='mission.html'>Our Mission</a>
                 <a href='page2A.html'>Country Yearly Comparison</a>
                 <a href='page2B.html'>Food Group Yearly Comparison</a>
                 <a href='page3A.html'>Country Similarity</a>
                 <a href='page3B.html'>Food Group Similarity</a>
-                </div>
+            </div>
             </div>
         """;
 

@@ -55,7 +55,7 @@ public class PageST2B implements Handler {
         html = html + """
             <div class='topnav'>
                 <div class='logo'>
-                <img src='website-logo.png'>
+                <a href='/'><img src='website-logo.png'>
                 </div>
                 <div class='navMenu'>
                 <a href='/'>Homepage</a>
