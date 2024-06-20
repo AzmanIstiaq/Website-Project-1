@@ -207,8 +207,8 @@ public class PageST2B implements Handler {
         for (String selected : preference) {
             html = html + "<th>" + selected + "</th>";
         }
-        html = html +"<th>Loss difference (for PER KG)</th>";
-        html = html + "<th>The money difference overtime from start to end year PER KG</th></tr>";
+        html = html +"<th>Loss difference</th>";
+        html = html + "<th>Money Difference</th></tr>";
 
         Set<String> data = new HashSet<>();
 
@@ -335,8 +335,8 @@ public class PageST2B implements Handler {
                 for (String group2 : foodGroup) {
                     if (!fullGroups.contains(group2)) {
                     String details1 = "<tr><td>" + group2 + "</td>";
-                    
-                    for (String selected4 : preference) {
+                    int i;
+                    for (i = 0; i < preference.size(); ++i) {
                     details1 = details1 + "<td> N/A </td>";
                     }
 
@@ -446,8 +446,8 @@ public class PageST2B implements Handler {
                         for (String group2 : foodGroup) {
                             if (!fullGroups.contains(group2)) {
                             String details1 = "<tr><td>" + group2 + "</td>";
-                            
-                            for (String selected4 : preference) {
+                            int i;
+                            for (i = 0; i < preference.size(); ++i) {
                             details1 = details1 + "<td> N/A </td>";
                             }
 
