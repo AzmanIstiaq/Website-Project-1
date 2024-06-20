@@ -53,12 +53,17 @@ public class PageST3A implements Handler {
         // This uses a Java v15+ Text Block
         html = html + """
             <div class='topnav'>
+                <div class='logo'>
+                <img src='website-logo.png'>
+                </div>
+                <div class='navMenu'>
                 <a href='/'>Homepage</a>
                 <a href='mission.html'>Our Mission</a>
                 <a href='page2A.html'>Country Yearly Comparison</a>
                 <a href='page2B.html'>Food Group Yearly Comparison</a>
                 <a href='page3A.html'>Country Similarity</a>
                 <a href='page3B.html'>Food Group Similarity</a>
+                </div>
             </div>
         """;
 
@@ -111,7 +116,7 @@ public class PageST3A implements Handler {
                 html = html + "      <select id='similarity_drop' name='similarity_drop'>";
                 html = html + "<option value=\"\" selected disabled hidden>--Select--</option>";
                         
-                html = html + " <option>" + "Foods products they have in common" + "</option>";
+                html = html + " <option>" + "Food products they have in common" + "</option>";
                 html = html + " <option>" + "Overall percentage of food loss/waste" + "</option>";
                 html = html + " <option>" + "Both common food products and their loss/waste percentage (for countries only)" + "</option>";
                 html = html + "</select>"; 
@@ -138,23 +143,30 @@ public class PageST3A implements Handler {
         
         
                 String year_drop = context.formParam("year_drop");
-                List<String> countryregionname_drop = context.formParams("countryregionname_drop");
-                List<String> similarity_drop = context.formParams("similarity_drop");
-                List<String> similaritybased_drop = context.formParams("similaritybased_drop");
+                String countryregionname_drop = context.formParam("countryregionname_drop");
+                String similarity_drop = context.formParam("similarity_drop");
+                String similaritybased_drop = context.formParam("similaritybased_drop");
+                String number_text = context.formParam("number_textbox");
+
 
 
                
-                if (year_drop != null && !similarity_drop.isEmpty() && similaritybased_drop.isEmpty() && !countryregionname_drop.isEmpty()) {
-                    if (Integer.valueOf(year_drop) < Integer.valueOf(year_drop)) {
-                       html = html + outputData(year_drop, year_drop, countryregionname_drop, similarity_drop);
+                if (year_drop != null && countryregionname_drop != null && similarity_drop != null && similaritybased_drop != null && (number_text != null && !number_text.isEmpty())){
+
+                    try {
+                    if (Integer.valueOf(number_text) <= 20 && Integer.valueOf(number_text) >= 0) {
+                    html = html + outputData(year_drop, countryregionname_drop, similarity_drop, similaritybased_drop, number_text);
                     }
                     else {
-                     html = html + "<h3><b>Select valid years (make sure end year is bigger than start year)</b></h3>";
+                    html = html + "<h3>Select an appropriate amount of groups (0 - 20)</h3>";
                     }
-                 }
-                 else {
-                     html = html + "<h3><b>Please fill in all fields</b></h3>";
-                 }
+                } catch (NumberFormatException e) {
+                    html = html + "<h3>Select an appropriate amount of groups (0 - 20)</h3>";
+                }
+                }
+                else {
+                    html = html + "<h3>Please fill in all fields</h3>";
+                }
         
                 // Close Content div
                 html = html + "</div>";
@@ -181,48 +193,49 @@ public class PageST3A implements Handler {
                 context.html(html);
             }
         
-            public String outputData(String start, String end, List<String> countries, List<String> preference) {
-                String html = "<h2> Loss Percent Analysis </h2>";
+            public String outputData(String year_drop, String countryregionname_drop, String similarity_drop, String similaritybased_drop, String number_text) {
+                String html = "<h2> Similarity Analysis </h2>";
             
-                ArrayList<String> lossPercentageDiff = getDiff(start, end, countries, preference);
-            
+                ArrayList<String> similarity = getSimilarity(year_drop, countryregionname_drop, similarity_drop, similaritybased_drop, number_text);
+                if (similarity_drop.equals("Food products they have in common")){
                     html += "<table><tr>" +
                             "<th>Country</th>" +
-                            "<th>Start Year</th>" +
-                            "<th>Start Loss Percentage</th>" +
-                            "<th>End Year</th>" +
-                            "<th>End Loss Percentage</th>" +
-                            "<th>Loss Change</th>";
-        
-                    if (preference.contains("Commodity")) {
-                        html += "<th>Commodity</th>";
-                    }    
-                    if (preference.contains("Activity")) {
-                        html += "<th>Activity</th>";
-                    }
-                    if (preference.contains("Supply Stage")) {
-                        html += "<th>Supply Stage</th>";
-                    }
-                    if (preference.contains("Cause")) {
-                        html += "<th>Cause</th>";
-                    }
-            
+                            "<th>Number of Food Products they have in common</th>" +
+                            "<th>Similarity Score (Most similar to least)</th>" +
+                            "<th>Similarity Score Calculation for chosen 'similarity by'(Similar Food Products)</th>";
                     html += "</tr>";
+                } 
+                else if (similarity_drop.equals("Overall percentage of food loss/waste")){
+                    html += "<table><tr>" +
+                            "<th>Country</th>" +
+                            "<th>Overall Loss Percentage</th>" +
+                            "<th>Similarity Score (Most similar to least)</th>" +
+                            "<th>Similarity Score Calculation for chosen 'similarity by'(Overall Loss Percentage)</th>";
+                    html += "</tr>";
+                }
+                else if (similarity_drop.equals("Both common food products and their loss/waste percentage (for countries only)")){
+                    html += "<table><tr>" +
+                            "<th>Country</th>" +
+                            "<th>Number of Food Products they have in common</th>" +
+                            "<th>Overall Loss Percentage</th>" +
+                            "<th>Similarity Score (Most similar to least)</th>" +
+                            "<th>Similarity Score Calculation for chosen 'similarity by'(Both)</th>";
+                    html += "</tr>";
+                }
             
-                    for (String info : lossPercentageDiff) {
+                    for (String info : similarity) {
                         html += info;
                     }
             
                     html += "</table>";
             
-                return html;
+                return html;            
             }
             
+            
         
-        
-            public ArrayList<String> getDiff(String start, String end, List<String> countries, List<String> preference) {
-                ArrayList<String> diff = new ArrayList<>();
-                ArrayList<String> naResults = new ArrayList<>();
+            public ArrayList<String> getSimilarity(String year_drop, String countryregionname_drop, String similarity_drop, String similaritybased_drop, String number_text) {
+                ArrayList<String> sim = new ArrayList<>();
                 
                 // Setup the variable for the JDBC connection
                 Connection connection = null;
@@ -234,90 +247,75 @@ public class PageST3A implements Handler {
                     // Prepare a new SQL Query & Set a timeout
                     Statement statement = connection.createStatement();
                     statement.setQueryTimeout(30);
-                    
-                    // Properly quote the country names to prevent SQL injection
-                    String allCountries = "";
-                    for (String country : countries) {
-                        if (!allCountries.isEmpty()) {
-                            allCountries += ", ";
+                    String query = "";
+
+                    if (similarity_drop.equals("Food products they have in common")){
+                        if (similaritybased_drop.equals("Absolute")){
+                            query += "";
                         }
-                        allCountries += "'" + country.replace("'", "''") + "'";
+                        else if (similaritybased_drop.equals("Level of Overlap")) {
+                            query += "";
+                        }
                     }
-        
+                    else if (similarity_drop.equals("Overall percentage of food loss/waste")){
+                        if (similaritybased_drop.equals("Absolute")){
+                            query += "";
+                        }
+                        else if (similaritybased_drop.equals("Level of Overlap")) {
+                            query += "";
+                        }
+                    }
+                    else if (similarity_drop.equals("Both common food products and their loss/waste percentage (for countries only)")){
+                        if (similaritybased_drop.equals("Absolute")){
+                            query += "";
+                        }
+                        else if (similaritybased_drop.equals("Level of Overlap")) {
+                            query += "";
+                        }
+                    }
         
             
-                    // Construct the base query
-                    String query = "SELECT c.countryName, " +
-                                           "AVG(COALESCE(cld_start.lossPercentage, 0)) AS avgStartLoss, " +
-                                           "AVG(COALESCE(cld_end.lossPercentage, 0)) AS avgEndLoss, " +
-                                           "(AVG(COALESCE(cld_end.lossPercentage, 0)) - AVG(COALESCE(cld_start.lossPercentage, 0))) / NULLIF(AVG(COALESCE(cld_start.lossPercentage, 0)), 0) * 100 AS lossChange";
-                                        
-                                            if (preference.contains("Commodity")) {
-                                                query += ", cm.commodityName";
-                                        }
-                                            if (preference.contains("Activity")) {
-                                                query += ", cld_start.activity";
-                                        }
-                                            if (preference.contains("Supply Stage")) {
-                                                query += ", cld_start.stage";
-                                        }
-                                            if (preference.contains("Cause")) {
-                                                query += ", cld_start.cause";
-                                        }
-        
-                    query += " FROM Country c " +
-                                "JOIN ConnectedTo AS h ON c.m49Code = h.m49Code " +
-                                "JOIN Commodity AS cm ON h.cpcCode = cm.cpcCode " +
-                                "LEFT JOIN CountryLossData cld_start ON c.m49Code = cld_start.m49code AND cld_start.year = " + start + " " +
-                                "LEFT JOIN CountryLossData cld_end ON c.m49Code = cld_end.m49code AND cld_end.year = " + end + " "+
-                                "WHERE c.countryName IN (" + allCountries + ")" + " " +
-                                "GROUP BY c.countryName, cm.commodityName, cld_start.activity, cld_start.stage, cld_start.cause";
-                
                     
                 
-                    String finalQuery = query + " ORDER BY lossChange " + (order.equals("Ascending") ? "ASC" : "DESC");
-                
-                    System.out.println("Executing query: " + finalQuery);
+                    System.out.println("Executing query: " + query);
                 
                     // Get Result
-                    ResultSet results = statement.executeQuery(finalQuery);
+                    ResultSet results = statement.executeQuery(query);
                     DecimalFormat df = new DecimalFormat("#.#");
-                
-                    // Process all of the results
+
+
                     while (results.next()) {
-                        String details = "<tr>" +
-                                         "<td>" + results.getString("countryName") + "</td>" +
-                                         "<td>" + start + "</td>" +
-                                         "<td>" + (results.getString("avgStartLoss") == null || results.getString("avgStartLoss").equals("0.0") ? "No data for " + start : (df.format(Double.parseDouble(results.getString("avgStartLoss"))) + "%")) + "</td>" +
-                                         "<td>" + end + "</td>" +
-                                         "<td>" + (results.getString("avgEndLoss") == null || results.getString("avgEndLoss").equals("0.0") ? "No data for " + end : (df.format(Double.parseDouble(results.getString("avgEndLoss"))) + "%")) + "</td>" +
-                                         "<td>" + (results.getString("avgStartLoss").equals("0.0") || results.getString("avgEndLoss").equals("0.0") ? "N/A" : (df.format(results.getDouble("lossChange")) + "%")) + "</td>";
-                
-                        if (preference.contains("Commodity")) {
-                            details += "<td>" + (results.getString("commodityName") == null || results.getString("commodityName").equals("") ? "No Commodity" : results.getString("commodityName")) + "</td>";
+                        String details = "";
+                        if (similarity_drop.equals("Food products they have in common")){
+                            String calculationForSim = "<u>How it was calculated:</u><br> Absolute Value of "; 
+                            details = "<tr>" +
+                                            "<td>" + results.getString("countryName") + "</td>" +
+                                            "<td>" + results.getString("common_food_group_count") + "</td>" +
+                                            "<td>" + results.getString("similarityScore") + "</td>" +
+                                            "<td>" + calculationForSim + "</td>";
+                        } 
+                        else if (similarity_drop.equals("Overall percentage of food loss/waste")){
+                            String calculationForSim = "<u>How it was calculated:</u><br> Absolute Value of "; 
+                            details = "<tr>" +
+                                            "<td>" + results.getString("countryName") + "</td>" +
+                                            "<td>" + results.getString("OverallLossPercentage") + "</td>" +
+                                            "<td>" + results.getString("similarityScore") + "</td>" +
+                                            "<td>" + calculationForSim + "</td>";
                         }
-                        if (preference.contains("Activity")) {
-                            details += "<td>" + (results.getString("activity") == null || results.getString("activity").equals("") ? "No activity" : results.getString("activity")) + "</td>";
+                        else if (similarity_drop.equals("Both common food products and their loss/waste percentage (for countries only)")){
+                            String calculationForSim = "<u>How it was calculated:</u><br> Absolute Value of "; 
+                            details = "<tr>" +
+                                            "<td>" + results.getString("countryName") + "</td>" +
+                                            "<td>" + results.getString("common_food_group_count") + "</td>" +
+                                            "<td>" + results.getString("OverallLossPercentage") + "</td>" +
+                                            "<td>" + results.getString("similarityScore") + "</td>" +
+                                            "<td>" + calculationForSim + "</td>";
                         }
-                        if (preference.contains("Supply Stage")) {
-                            details += "<td>" + (results.getString("stage") == null || results.getString("stage").equals("") ? "No Stage" : results.getString("stage")) + "</td>";
-                        }
-                        if (preference.contains("Cause")) {
-                            details += "<td>" + (results.getString("cause") == null || results.getString("cause").equals("") ? "No Cause" : results.getString("cause")) + "</td>";
-                        }
-                
-                        details += "</tr>";
-                        
-                        // Add to appropriate list
-                        if (details.contains("N/A")) {
-                            naResults.add(details);
-                        } else {
-                            diff.add(details);
-                        }
+                        sim.add(details);
                     }
+
+                    
                 
-                    // Add N/A results at the end
-                    diff.addAll(naResults);
                     
                     // Close the statement because we are done with it
                     statement.close();
@@ -336,7 +334,7 @@ public class PageST3A implements Handler {
                     }
                 }
                 
-                return diff;
+                return sim;
             } 
         }
 

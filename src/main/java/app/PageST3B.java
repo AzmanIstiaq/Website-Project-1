@@ -54,12 +54,17 @@ public class PageST3B implements Handler {
         // This uses a Java v15+ Text Block
         html = html + """
             <div class='topnav'>
+                <div class='logo'>
+                <img src='website-logo.png'>
+                </div>
+                <div class='navMenu'>
                 <a href='/'>Homepage</a>
                 <a href='mission.html'>Our Mission</a>
                 <a href='page2A.html'>Country Yearly Comparison</a>
                 <a href='page2B.html'>Food Group Yearly Comparison</a>
                 <a href='page3A.html'>Country Similarity</a>
                 <a href='page3B.html'>Food Group Similarity</a>
+                </div>
             </div>
         """;
 
@@ -81,6 +86,7 @@ public class PageST3B implements Handler {
         html = html + "   <div class='form-group'>";
         html = html + "      <label for='commodity_drop'>Food product:</label>";
         html = html + "      <select id='commodity_drop' name='commodity_drop'>";
+        html = html + "<option value=\"\" selected disabled hidden>--Select--</option>";
                 
         for (String commodity : commodities) {
             html = html + " <option>" + commodity + "</option>";
@@ -91,6 +97,7 @@ public class PageST3B implements Handler {
         html = html + "   <div class='form-group'>";
         html = html + "      <label for='similarity_drop'>Similarity by:</label>";
         html = html + "      <select id='similarity_drop' name='similarity_drop'>";
+        html = html + "<option value=\"\" selected disabled hidden>--Select--</option>";
 
             html = html + " <option>" + "The ratio of food loss to food waste" + "</option>";
             html = html + " <option>" + "The highest percentage of food loss/waste product" + "</option>";

@@ -34,28 +34,41 @@ img.top-image {
 }
 
 /* CSS Layout from W3Schools: https://www.w3schools.com/css/css_templates.asp */
-/* Style the top navigation bar */
+/* Style the top navigation bar */l
 .topnav {
-   overflow: hidden;
-   background-color: black;
-   width: 100%;
- }
- 
- /* Style the topnav links */
- .topnav a {
-   float: left;
-   display: block;
-   color: #f2f2f2;
-   text-align: center;
-   padding: 14px 16px;
-   text-decoration: none;
- }
- 
- /* Change color on hover */
- .topnav a:hover {
-   background-color: white;
-   color: black;
- }
+  display: flex;
+  align-items: center;
+  width:max-content;
+}
+
+.logo {
+  width: 10%;
+  margin-bottom: 30px;
+}
+
+.logo img {
+  height: 40px; /* Adjust the height as needed */
+}
+
+.navMenu {
+  width: 90%;
+  align-items: center;
+  align-content: end;
+  margin-bottom: 30px;
+}
+
+.topnav a {
+  color: #181818;
+  text-align: center;
+  padding: 14px 16px;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.topnav a:hover {
+  color: rgb(15, 75, 241);
+}
  
  /* Style the content */
  

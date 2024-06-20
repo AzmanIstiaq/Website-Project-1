@@ -51,24 +51,29 @@ public class PageIndex implements Handler {
         // This uses a Java v15+ Text Block
         html = html + """
             <div class='topnav'>
+                <div class='logo'>
+                <img src='website-logo.png'>
+                </div>
+                <div class='navMenu'>
                 <a href='/'>Homepage</a>
                 <a href='mission.html'>Our Mission</a>
                 <a href='page2A.html'>Country Yearly Comparison</a>
                 <a href='page2B.html'>Food Group Yearly Comparison</a>
                 <a href='page3A.html'>Country Similarity</a>
                 <a href='page3B.html'>Food Group Similarity</a>
+                </div>
             </div>
         """;
 
         // Add header content block
-        html = html + """
-            <div class='header'>
-                <h1>
-                    <img src='logo.png' class='top-image' alt='RMIT logo' height='75'>
-                    Homepage
-                </h1>
-            </div>
-        """;
+        // html = html + """
+        //     <div class='header'>
+        //         <h1>
+        //             <img src='logo.png' class='top-image' alt='RMIT logo' height='75'>
+        //             Homepage
+        //         </h1>
+        //     </div>
+        // """;
 
         // Add Div for page Content
         html = html + "<div class='content'>";

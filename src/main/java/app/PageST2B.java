@@ -54,12 +54,17 @@ public class PageST2B implements Handler {
         // This uses a Java v15+ Text Block
         html = html + """
             <div class='topnav'>
+                <div class='logo'>
+                <img src='website-logo.png'>
+                </div>
+                <div class='navMenu'>
                 <a href='/'>Homepage</a>
                 <a href='mission.html'>Our Mission</a>
                 <a href='page2A.html'>Country Yearly Comparison</a>
                 <a href='page2B.html'>Food Group Yearly Comparison</a>
                 <a href='page3A.html'>Country Similarity</a>
                 <a href='page3B.html'>Food Group Similarity</a>
+                </div>
             </div>
         """;
 
@@ -69,6 +74,9 @@ public class PageST2B implements Handler {
                 <h1>Food Group Yearly Comparison</h1>
             </div>
         """;
+        JDBCConnection jdbc = new JDBCConnection();
+        ArrayList<Integer> years = jdbc.getYear();
+        ArrayList<String> group = jdbc.getFoodGroup();
 
         // Add Div for page Content
         html = html + "<div class='content'>";
@@ -81,10 +89,9 @@ public class PageST2B implements Handler {
         html = html + "   <div class='form-group'>";
         html = html + "      <label for='startyear_drop'>Select the start year:</label>";
         html = html + "      <select id='startyear_drop' name='startyear_drop'>";
+        html = html + "<option value=\"\" selected disabled hidden>--Select--</option>";
         
-        JDBCConnection jdbc = new JDBCConnection();
-        ArrayList<Integer> years = jdbc.getYear();
-        ArrayList<String> group = jdbc.getFoodGroup();
+        
         
         for (int year : years) {
             html = html + " <option>" + year + "</option>";
@@ -95,6 +102,7 @@ public class PageST2B implements Handler {
         html = html + "   <div class='form-group'>";
         html = html + "      <label for='endyear_drop'>Select the end year:</label>";
         html = html + "      <select id='endyear_drop' name='endyear_drop'>";
+        html = html + "<option value=\"\" selected disabled hidden>--Select--</option>";
         
         for (int year : years) {
             html = html + " <option>" + year + "</option>";
@@ -125,6 +133,7 @@ public class PageST2B implements Handler {
         html = html + "   <div class='form-group'>";
         html = html + "      <label for='order_drop'>Select the order:</label>";
         html = html + "      <select id='order_drop' name='order_drop'>";
+        html = html + "<option value=\"\" selected disabled hidden>--Select--</option>";
 
             html = html + " <option>" + "Ascending" + "</option>";
             html = html + " <option>" + "Descending" + "</option>";
