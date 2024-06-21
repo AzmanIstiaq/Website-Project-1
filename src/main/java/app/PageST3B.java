@@ -121,17 +121,17 @@ public class PageST3B implements Handler {
         String sim_drop = context.formParam("similarity_drop");
         String commodity_drop = context.formParam("commodity_drop");
 
-        if (commodity_drop != null && sim_drop != null && (number_text != null && !number_text.isEmpty())){
-
+        if (commodity_drop != null && sim_drop != null && (number_text != null && !number_text.trim().isEmpty())){
+        number_text = number_text.trim();
             try {
-            if (Integer.valueOf(number_text) <= 20 && Integer.valueOf(number_text) > 0) {
+            if (Integer.valueOf(number_text) <= 20 && Integer.valueOf(number_text) >= 0 && !number_text.equals("-0")) {
             html = html + outputRecord(commodity_drop, sim_drop, number_text);
             }
             else {
-            html = html + "<h3>Select an appropriate amount of groups (1 - 20)</h3>";
+            html = html + "<h3>Select an appropriate amount of groups (0 - 20)</h3>";
             }
         } catch (NumberFormatException e) {
-            html = html + "<h3>Select an appropriate amount of groups (1 - 20)</h3>";
+            html = html + "<h3>Select an appropriate amount of groups (0 - 20)</h3>";
         }
         }
         else {
@@ -165,7 +165,19 @@ public class PageST3B implements Handler {
         String html = "";
         html = html + "<h2> Similarity Analysis </h2>";
 
+        if (Integer.valueOf(num) == 0) {
+            if (sim.equals("The highest percentage of food loss/waste product")) {
+                html = html + "<h3>" + getSelected(sim, commodity) + "%</h3><br></br>";
+            }
+            else if (sim.equals("The lowest percentage of food loss/waste product")){
+                html = html + "<h3>" + getSelected(sim, commodity) + "%</h3><br></br>";
+            }
+            else if (sim.equals("The ratio of food loss to food waste")) {
+                html = html + "<h3>" + getSelected(sim, commodity) + "</h3><br></br>";
+            }
+        }
 
+        else {
         ArrayList<String> records = getRecords(commodity, sim, num);
 
         if (sim.equals("The highest percentage of food loss/waste product")) {
@@ -199,6 +211,7 @@ public class PageST3B implements Handler {
         }
     
         html = html + "</table>";
+    }
      
 
         return html;
