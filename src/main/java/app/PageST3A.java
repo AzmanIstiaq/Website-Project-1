@@ -154,14 +154,14 @@ public class PageST3A implements Handler {
                 if (year_drop != null && countryregionname_drop != null && similarity_drop != null && similaritybased_drop != null && (number_text != null && !number_text.isEmpty())){
 
                     try {
-                    if (Integer.valueOf(number_text) <= 20 && Integer.valueOf(number_text) >= 0) {
+                    if (Integer.valueOf(number_text) <= 20 && Integer.valueOf(number_text) > 0) {
                     html = html + outputData(year_drop, countryregionname_drop, similarity_drop, similaritybased_drop, number_text);
                     }
                     else {
-                    html = html + "<h3>Select an appropriate amount of groups (0 - 20)</h3>";
+                    html = html + "<h3>Select an appropriate amount of groups (1 - 20)</h3>";
                     }
                 } catch (NumberFormatException e) {
-                    html = html + "<h3>Select an appropriate amount of groups (0 - 20)</h3>";
+                    html = html + "<h3>Select an appropriate amount of groups (1 - 20)</h3>";
                 }
                 }
                 else {
