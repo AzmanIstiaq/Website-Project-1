@@ -3,6 +3,8 @@ package app;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.swing.plaf.synth.Region;
+
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
 
@@ -199,15 +201,15 @@ public class PageST3A implements Handler {
                 ArrayList<String> similarity = getSimilarity(year_drop, countryregionname_drop, similarity_drop, similaritybased_drop, number_text);
                 if (similarity_drop.equals("Food products they have in common")){
                     html += "<table><tr>" +
-                            "<th>Country</th>" +
-                            "<th>Number of Food Products they have in common</th>" +
+                            "<th>Country/Region</th>" +
+                            "<th>Number of Food Products</th>" +
                             "<th>Similarity Score (Most similar to least)</th>" +
                             "<th>Similarity Score Calculation for chosen 'similarity by'(Similar Food Products)</th>";
                     html += "</tr>";
                 } 
                 else if (similarity_drop.equals("Overall percentage of food loss/waste")){
                     html += "<table><tr>" +
-                            "<th>Country</th>" +
+                            "<th>Country/Region</th>" +
                             "<th>Overall Loss Percentage</th>" +
                             "<th>Similarity Score (Most similar to least)</th>" +
                             "<th>Similarity Score Calculation for chosen 'similarity by'(Overall Loss Percentage)</th>";
@@ -216,7 +218,7 @@ public class PageST3A implements Handler {
                 else if (similarity_drop.equals("Both common food products and their loss/waste percentage (for countries only)")){
                     html += "<table><tr>" +
                             "<th>Country</th>" +
-                            "<th>Number of Food Products they have in common</th>" +
+                            "<th>Number of Food Products</th>" +
                             "<th>Overall Loss Percentage</th>" +
                             "<th>Similarity Score (Most similar to least)</th>" +
                             "<th>Similarity Score Calculation for chosen 'similarity by'(Both)</th>";
@@ -239,7 +241,10 @@ public class PageST3A implements Handler {
                 
                 // Setup the variable for the JDBC connection
                 Connection connection = null;
-                
+                JDBCConnection jdbc = new JDBCConnection();
+                ArrayList<String> country = jdbc.getCountryName();
+                ArrayList<String> region = jdbc.getRegionName();
+
                 try {
                     // Connect to JDBC database
                     connection = DriverManager.getConnection(JDBCConnection.DATABASE);
@@ -251,7 +256,55 @@ public class PageST3A implements Handler {
 
                     if (similarity_drop.equals("Food products they have in common")){
                         if (similaritybased_drop.equals("Absolute")){
-                            query += "";
+                            for (String countryName : country) {
+                                if (countryName.equals(countryregionname_drop)) {
+                                    query += "SELECT Unselected.countryName as countryName, ABS(count2-count1) As sim, count2, count1 From" +
+                                            "(SELECT Count(Distinct c.cpcCode) AS count1, c.commodityName " +
+                                            "FROM Commodity AS c " +
+                                            "JOIN CountryLossData AS cld ON c.cpcCode = cld.cpcCode " +
+                                            "JOIN Country co1 ON co1.m49code = cld.m49code " +
+                                            "WHERE cld.m49Code = (SELECT cld.m49Code " +
+                                            "FROM CountryLossData cld2 " +
+                                            "JOIN Country co2 on co2.m49code = cld2.m49code " +
+                                            "WHERE countryName = " + "'" + countryregionname_drop + "') " +
+                                            "AND cld.year = " + year_drop + " " + 
+                                            "GROUP BY c.commodityName) As selectedCountry " +
+                                            "JOIN " +
+                                            "(SELECT Count(Distinct c.cpcCode) AS count2, c.commodityName, co1.countryName " +
+                                            "FROM Commodity AS c " +
+                                            "JOIN CountryLossData AS cld ON c.cpcCode = cld.cpcCode " +
+                                            "JOIN Country co1 ON co1.m49code = cld.m49code " +
+                                            "WHERE cld.m49Code = (SELECT cld.m49Code " +
+                                            "FROM CountryLossData cld2 " +
+                                            "JOIN Country co2 on co2.m49code = cld2.m49code " +
+                                            "WHERE countryName != 'India') " +
+                                            "AND cld.year = " + year_drop +
+                                            " GROUP BY co1.countryName)" +
+                                            "As unselected " +
+                                            "ON SelectedCountry.commodityName = Unselected.commodityName " +
+                                            "ORDER BY sim ASC " +
+                                            "LIMIT " + number_text;
+                                }
+                                else {
+                                    query += "SELECT Unselected.regionName as countryName, ABS(Unselected.count2 - SelectedRegion.count1) AS sim, Unselected.count2 as count2 "+
+                                            "FROM(SELECT COUNT(DISTINCT c.cpcCode) AS count1, c.commodityName "+
+                                            "FROM Commodity AS c "+
+                                            "JOIN RegionLossData AS rld ON c.cpcCode = rld.cpcCode "+
+                                            "JOIN Region rg1 ON rg1.m49Code = rld.m49Code "+
+                                            "WHERE rg1.regionName = '" + countryregionname_drop + "' AND rld.year = " + year_drop + " "+
+                                            "GROUP BY c.commodityName) AS SelectedRegion "+
+                                            "RIGHT JOIN(SELECT COUNT(DISTINCT c.cpcCode) AS count2, c.commodityName, rg1.regionName "+
+                                            "FROM Commodity AS c "+
+                                            "JOIN RegionLossData AS rld ON c.cpcCode = rld.cpcCode "+
+                                            "JOIN Region rg1 ON rg1.m49Code = rld.m49Code "+
+                                            "WHERE rg1.regionName != '" + countryregionname_drop + "'AND rld.year = " + year_drop + " "+
+                                            "GROUP BY c.commodityName, rg1.regionName) AS Unselected "+
+                                            "ON SelectedRegion.commodityName = Unselected.commodityName "+
+                                            "ORDER BY sim ASC "+
+                                            "LIMIT " + number_text + ";";
+                                }
+                            }
+                            
                         }
                         else if (similaritybased_drop.equals("Level of Overlap")) {
                             query += "";
@@ -281,17 +334,16 @@ public class PageST3A implements Handler {
                 
                     // Get Result
                     ResultSet results = statement.executeQuery(query);
-                    DecimalFormat df = new DecimalFormat("#.#");
 
 
                     while (results.next()) {
                         String details = "";
                         if (similarity_drop.equals("Food products they have in common")){
-                            String calculationForSim = "<u>How it was calculated:</u><br> Absolute Value of "; 
+                            String calculationForSim = "<u>How it was calculated:</u><br> Absolute Value of (Country/Region Shown - Country/Region Selected)"; 
                             details = "<tr>" +
                                             "<td>" + results.getString("countryName") + "</td>" +
-                                            "<td>" + results.getString("common_food_group_count") + "</td>" +
-                                            "<td>" + results.getString("similarityScore") + "</td>" +
+                                            "<td>" + results.getString("count2") + "</td>" +
+                                            "<td>" + results.getString("sim") + "</td>" +
                                             "<td>" + calculationForSim + "</td>";
                         } 
                         else if (similarity_drop.equals("Overall percentage of food loss/waste")){
