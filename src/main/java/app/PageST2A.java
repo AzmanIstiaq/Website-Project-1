@@ -151,7 +151,7 @@ public class PageST2A implements Handler {
         List<String> preference = context.formParams("column_drop");
         String order_drop = context.formParam("order_drop");
        
-        if (startYear_drop != null && endYear_drop != null && !countryname_drop.isEmpty() && !preference.isEmpty()) {
+        if (startYear_drop != null && endYear_drop != null && !countryname_drop.isEmpty() && !preference.isEmpty() && order_drop != null) {
             if (Integer.valueOf(startYear_drop) < Integer.valueOf(endYear_drop)) {
                html = html + outputData(startYear_drop, endYear_drop, countryname_drop, preference, order_drop);
             }

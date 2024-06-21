@@ -124,14 +124,14 @@ public class PageST3B implements Handler {
         if (commodity_drop != null && sim_drop != null && (number_text != null && !number_text.isEmpty())){
 
             try {
-            if (Integer.valueOf(number_text) <= 20 && Integer.valueOf(number_text) >= 0) {
+            if (Integer.valueOf(number_text) <= 20 && Integer.valueOf(number_text) > 0) {
             html = html + outputRecord(commodity_drop, sim_drop, number_text);
             }
             else {
-            html = html + "<h3>Select an appropriate amount of groups (0 - 20)</h3>";
+            html = html + "<h3>Select an appropriate amount of groups (1 - 20)</h3>";
             }
         } catch (NumberFormatException e) {
-            html = html + "<h3>Select an appropriate amount of groups (0 - 20)</h3>";
+            html = html + "<h3>Select an appropriate amount of groups (1 - 20)</h3>";
         }
         }
         else {
