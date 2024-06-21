@@ -213,6 +213,7 @@ public class PageST2A implements Handler {
             if (preference.contains("Cause")) {
                 html += "<th>Cause</th>";
             }
+            html += "<th>Money Wasted</th>";
     
             html += "</tr>";
     
@@ -255,85 +256,91 @@ public class PageST2A implements Handler {
     
             // Construct the base query
             String query = "SELECT c.countryName, " +
-                                   "AVG(COALESCE(cld_start.lossPercentage, 0)) AS avgStartLoss, " +
-                                   "AVG(COALESCE(cld_end.lossPercentage, 0)) AS avgEndLoss, " +
-                                   "(AVG(COALESCE(cld_end.lossPercentage, 0)) - AVG(COALESCE(cld_start.lossPercentage, 0))) / NULLIF(AVG(COALESCE(cld_start.lossPercentage, 0)), 0) * 100 AS lossChange";
-                                
-                                    if (preference.contains("Commodity")) {
-                                        query += ", cm.commodityName";
-                                }
-                                    if (preference.contains("Activity")) {
-                                        query += ", cld_start.activity";
-                                }
-                                    if (preference.contains("Supply Stage")) {
-                                        query += ", cld_start.stage";
-                                }
-                                    if (preference.contains("Cause")) {
-                                        query += ", cld_start.cause";
-                                }
+               "AVG(COALESCE(cld_start.lossPercentage, 0)) AS avgStartLoss, " +
+               "AVG(COALESCE(cld_end.lossPercentage, 0)) AS avgEndLoss, " +
+               "(AVG(COALESCE(cld_end.lossPercentage, 0)) - AVG(COALESCE(cld_start.lossPercentage, 0))) / NULLIF(AVG(COALESCE(cld_start.lossPercentage, 0)), 0) * 100 AS lossChange, " +
+               "SUM(COALESCE(cm_end.lossMoneyValues, 0)) AS endmoney, " +
+               "SUM(COALESCE(cm_start.lossMoneyValues, 0)) AS startmoney, " +
+               "(SUM(COALESCE(cm_end.lossMoneyValues, 0)) - SUM(COALESCE(cm_start.lossMoneyValues, 0))) AS moneyWasted";
 
-            query += " FROM Country c " +
-                        "JOIN CountryLossData AS co ON c.m49Code = co.m49Code " +
-                        "JOIN Commodity AS cm ON co.cpcCode = cm.cpcCode " +
-                        "LEFT JOIN CountryLossData cld_start ON c.m49Code = cld_start.m49code AND cld_start.year = " + start + " " +
-                        "LEFT JOIN CountryLossData cld_end ON c.m49Code = cld_end.m49code AND cld_end.year = " + end + " "+
-                        "WHERE c.countryName IN (" + allCountries + ")" + " " +
-                        "GROUP BY c.countryName";
-                        if (preference.contains("Commodity")) {
-                            query += ", cm.commodityName";
-                    }
-                        if (preference.contains("Activity")) {
-                            query += ", cld_start.activity";
-                    }
-                        if (preference.contains("Supply Stage")) {
-                            query += ", cld_start.stage";
-                    }
-                        if (preference.contains("Cause")) {
-                            query += ", cld_start.cause";
-                    }
-        
-            
-        
-            String finalQuery = query + " ORDER BY lossChange " + (order.equals("Ascending") ? "ASC" : "DESC");
-        
-            System.out.println("Executing query: " + finalQuery);
-        
-            // Get Result
-            ResultSet results = statement.executeQuery(finalQuery);
-            DecimalFormat df = new DecimalFormat("#.#");
-        
-            // Process all of the results
-            while (results.next()) {
-                String details = "<tr>" +
-                                 "<td>" + results.getString("countryName") + "</td>" +
-                                 "<td>" + start + "</td>" +
-                                 "<td>" + (results.getString("avgStartLoss") == null || results.getString("avgStartLoss").equals("0.0") ? "No data for " + start : (df.format(Double.parseDouble(results.getString("avgStartLoss"))) + "%")) + "</td>" +
-                                 "<td>" + end + "</td>" +
-                                 "<td>" + (results.getString("avgEndLoss") == null || results.getString("avgEndLoss").equals("0.0") ? "No data for " + end : (df.format(Double.parseDouble(results.getString("avgEndLoss"))) + "%")) + "</td>" +
-                                 "<td>" + (results.getString("avgStartLoss").equals("0.0") || results.getString("avgEndLoss").equals("0.0") ? "N/A" : (df.format(results.getDouble("lossChange")) + "%")) + "</td>";
-        
                 if (preference.contains("Commodity")) {
-                    details += "<td>" + (results.getString("commodityName") == null || results.getString("commodityName").equals("") ? "No Commodity" : results.getString("commodityName")) + "</td>";
+                    query += ", cm_start.commodityName";
                 }
                 if (preference.contains("Activity")) {
-                    details += "<td>" + (results.getString("activity") == null || results.getString("activity").equals("") ? "No activity" : results.getString("activity")) + "</td>";
+                    query += ", cld_start.activity";
                 }
                 if (preference.contains("Supply Stage")) {
-                    details += "<td>" + (results.getString("stage") == null || results.getString("stage").equals("") ? "No Stage" : results.getString("stage")) + "</td>";
+                    query += ", cld_start.stage";
                 }
                 if (preference.contains("Cause")) {
-                    details += "<td>" + (results.getString("cause") == null || results.getString("cause").equals("") ? "No Cause" : results.getString("cause")) + "</td>";
+                    query += ", cld_start.cause";
                 }
-        
-                details += "</tr>";
-                
-                // Add to appropriate list
-                if (details.contains("N/A")) {
-                    naResults.add(details);
-                } else {
-                    diff.add(details);
+
+                query += " FROM Country c " +
+                        "LEFT JOIN CountryLossData cld_start ON c.m49Code = cld_start.m49code AND cld_start.year = " + start + " " +
+                        "LEFT JOIN CountryLossData cld_end ON c.m49Code = cld_end.m49code AND cld_end.year = " + end + " " +
+                        "LEFT JOIN Commodity cm_start ON cld_start.cpcCode = cm_start.cpcCode " +
+                        "LEFT JOIN Commodity cm_end ON cld_end.cpcCode = cm_end.cpcCode " +
+                        "WHERE c.countryName IN (" + allCountries + ")" + " " +
+                        "GROUP BY c.countryName";
+
+                if (preference.contains("Commodity")) {
+                    query += ", cm_start.commodityName";
                 }
-            }
+                if (preference.contains("Activity")) {
+                    query += ", cld_start.activity";
+                }
+                if (preference.contains("Supply Stage")) {
+                    query += ", cld_start.stage";
+                }
+                if (preference.contains("Cause")) {
+                    query += ", cld_start.cause";
+                }
+
+                String finalQuery = query + " ORDER BY lossChange " + (order.equals("Ascending") ? "ASC" : "DESC");
+
+                System.out.println("Executing query: " + finalQuery);
+
+                // Get Result
+                ResultSet results = statement.executeQuery(finalQuery);
+                DecimalFormat df = new DecimalFormat("#.#");
+
+                // Process all of the results
+                while (results.next()) {
+                    String details = "<tr>" +
+                                    "<td>" + results.getString("countryName") + "</td>" +
+                                    "<td>" + start + "</td>" +
+                                    "<td>" + (results.getString("avgStartLoss") == null || results.getString("avgStartLoss").equals("0.0") ? "No data for " + start : (df.format(Double.parseDouble(results.getString("avgStartLoss"))) + "%")) + "</td>" +
+                                    "<td>" + end + "</td>" +
+                                    "<td>" + (results.getString("avgEndLoss") == null || results.getString("avgEndLoss").equals("0.0") ? "No data for " + end : (df.format(Double.parseDouble(results.getString("avgEndLoss"))) + "%")) + "</td>" +
+                                    "<td>" + (results.getString("avgStartLoss").equals("0.0") || results.getString("avgEndLoss").equals("0.0") ? "N/A" : (df.format(results.getDouble("lossChange")) + "%")) + "</td>";
+                                    
+
+                    if (preference.contains("Commodity")) {
+                        details += "<td>" + (results.getString("commodityName") == null || results.getString("commodityName").equals("") ? "No Commodity" : results.getString("commodityName")) + "</td>";
+                    }
+                    if (preference.contains("Activity")) {
+                        details += "<td>" + (results.getString("activity") == null || results.getString("activity").equals("") ? "No activity" : results.getString("activity")) + "</td>";
+                    }
+                    if (preference.contains("Supply Stage")) {
+                        details += "<td>" + (results.getString("stage") == null || results.getString("stage").equals("") ? "No Stage" : results.getString("stage")) + "</td>";
+                    }
+                    if (preference.contains("Cause")) {
+                        details += "<td>" + (results.getString("cause") == null || results.getString("cause").equals("") ? "No Cause" : results.getString("cause")) + "</td>";
+                    }
+                    details += "<td>$" + df.format(results.getDouble("moneyWasted")) + "</td>";
+
+                    details += "</tr>";
+
+                    // Add to appropriate list
+                    if (details.contains("N/A")) {
+                        naResults.add(details);
+                    } else {
+                        diff.add(details);
+                    }
+                }
+
+
         
             // Add N/A results at the end
             diff.addAll(naResults);
