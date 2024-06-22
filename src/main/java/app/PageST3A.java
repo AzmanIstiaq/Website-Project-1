@@ -156,7 +156,7 @@ public class PageST3A implements Handler {
                 if (year_drop != null && countryregionname_drop != null && similarity_drop != null && similaritybased_drop != null && (number_text != null && !number_text.trim().isEmpty())){
                     number_text = number_text.trim();
                     try {
-                    if (Integer.valueOf(number_text) <= 20 && Integer.valueOf(number_text) >= 0) {
+                    if (Integer.valueOf(number_text) <= 20 && Integer.valueOf(number_text) >= 0  && !number_text.equals("-0")) {
                     html = html + outputData(year_drop, countryregionname_drop, similarity_drop, similaritybased_drop, number_text);
                     }
                     else {
