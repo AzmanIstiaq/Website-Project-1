@@ -91,6 +91,8 @@ img.top-image {
 .footer a {
   margin: 5px 0;
   color: #656d78;
+  justify-content: space-between;
+  text-decoration: none;
 }
 
 .footer a:hover {
@@ -143,12 +145,25 @@ img.top-image {
   flex-wrap: wrap;
  }
 
- table, th, td {
-  border : 1px solid black;
- }
+ table {
+  border-collapse: collapse;
+  width: 100%;
+  box-shadow: rgb(38, 57, 77) 0px 20px 30px -10px;
+}
 
- tr:nth-child(even) {
-  background-color: #206eff;
+th, td {
+  border: 1px solid black;
+  padding: 8px;
+  text-align: left;
+}
+
+tr:nth-child(even) {
+  background-color: #d7e5ff;
+}
+
+th {
+  background-color: #f2f2f2;
+  color: black;
 }
 
  .personasbox {
@@ -166,6 +181,8 @@ img.top-image {
   display: block;
   margin-left: auto;
   margin-right: auto;
+  border-radius: 50%;
+  box-shadow: rgba(0, 0, 0, 0.07) 0px 1px 1px, rgba(0, 0, 0, 0.07) 0px 2px 2px, rgba(0, 0, 0, 0.07) 0px 4px 4px, rgba(0, 0, 0, 0.07) 0px 8px 8px, rgba(0, 0, 0, 0.07) 0px 16px 16px;
  }
 
  .persona ul {
@@ -226,25 +243,15 @@ img.top-image {
   cursor: pointer;
   border-radius: 25px;
   width: 120px;
+  box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px;
 }
 
 .btn.btn-primary:hover {
-  font-family: "Poppins", sans-serif;
-  font-weight: 600;
   background-color: rgb(18, 67, 199);;
-  border: none;
-  color: rgb(255, 255, 255);
-  padding: 10px 20px;
-  text-align: center;
-  text-decoration: none;
-  display: inline-block;
-  margin: 4px 2px;
-  cursor: pointer;
-  border-radius: 25px;
-  width: 120px;
 }
 
 
 .button-container {
   text-align: center;
+  
 }
