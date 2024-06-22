@@ -133,6 +133,9 @@ public class PageMission implements Handler {
         
         for (Personas persona1234 : personas123) {
             html = html + "<div class='persona'>";
+            html = html + "<div class= 'image'>" +
+                    "<div class = 'image'> <img class = 'personapicture' src = '" + persona1234.getImage() + "' width = '200' height = '200'> </div>" +
+                "</div>";
             html = html + "<p><b><u> Name</u></b>: " + persona1234.getName() + "</p>";
             html = html + "<b> <u> Needs of " + persona1234.getName() + "</u></b>";
 
@@ -150,9 +153,7 @@ public class PageMission implements Handler {
             }
             html = html + "</ul>";
 
-            html = html + "<div class= 'image'>" +
-                    "<div class = 'image'> <img class = 'personapicture' src = '" + persona1234.getImage() + "' width = '200' height = '200'> </div>" +
-                "</div>";
+            
             html = html + "</div><br></br>";
         }
 
