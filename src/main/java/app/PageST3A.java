@@ -275,7 +275,7 @@ public class PageST3A implements Handler {
                 } else if (similaritybased_drop.equals("Level of Overlap")) {
                     if (countries.contains(countryregion_drop)) {
                         query = "SELECT co2.countryName AS countryName, COUNT(DISTINCT c.cpcCode) AS common_food_group_count, " +
-                                "COUNT(DISTINCT c.cpcCode) * 100.0 / (SELECT COUNT(DISTINCT c.cpcCode) FROM Commodity AS c " +
+                                "COUNT(DISTINCT c.cpcCode) / (SELECT COUNT(DISTINCT c.cpcCode) FROM Commodity AS c " +
                                 "JOIN CountryLossData AS cld ON c.cpcCode = cld.cpcCode " +
                                 "WHERE cld.m49Code = (SELECT m49Code FROM Country WHERE countryName = '" + countryregion_drop + "') " +
                                 "AND cld.year = " + year_drop + ") AS sim_score " +
@@ -289,7 +289,7 @@ public class PageST3A implements Handler {
                                 "LIMIT " + number_text;
                     } else {
                         query = "SELECT rg2.regionName AS countryName, COUNT(DISTINCT c.cpcCode) AS common_food_group_count, " +
-                                "COUNT(DISTINCT c.cpcCode) * 100.0 / (SELECT COUNT(DISTINCT c.cpcCode) FROM Commodity AS c " +
+                                "COUNT(DISTINCT c.cpcCode) / (SELECT COUNT(DISTINCT c.cpcCode) FROM Commodity AS c " +
                                 "JOIN RegionLossData AS rld ON c.cpcCode = rld.cpcCode " +
                                 "WHERE rld.m49Code = (SELECT m49Code FROM Region WHERE regionName = '" + countryregion_drop + "') " +
                                 "AND rld.year = " + year_drop + ") AS sim_score " +
@@ -335,7 +335,7 @@ public class PageST3A implements Handler {
                         query = "SELECT co2.countryName AS countryName, AVG(cld.lossPercentage) AS OverallLossPercentage, " +
                                 "100 - ABS(AVG(cld.lossPercentage) - (SELECT AVG(lossPercentage) FROM CountryLossData " +
                                 "WHERE m49Code = (SELECT m49Code FROM Country WHERE countryName = '" + countryregion_drop + "') " +
-                                "AND year = " + year_drop + ")) * 100.0 / (SELECT AVG(lossPercentage) FROM CountryLossData " +
+                                "AND year = " + year_drop + "))  / (SELECT AVG(lossPercentage) FROM CountryLossData " +
                                 "WHERE m49Code = (SELECT m49Code FROM Country WHERE countryName = '" + countryregion_drop + "') " +
                                 "AND year = " + year_drop + ") AS sim_score " +
                                 "FROM CountryLossData AS cld " +
@@ -349,7 +349,7 @@ public class PageST3A implements Handler {
                         query = "SELECT rg2.regionName AS countryName, AVG(rld.lossPercentage) AS OverallLossPercentage, " +
                                 "100 - ABS(AVG(rld.lossPercentage) - (SELECT AVG(lossPercentage) FROM RegionLossData " +
                                 "WHERE m49Code = (SELECT m49Code FROM Region WHERE regionName = '" + countryregion_drop + "') " +
-                                "AND year = " + year_drop + ")) * 100.0 / (SELECT AVG(lossPercentage) FROM RegionLossData " +
+                                "AND year = " + year_drop + "))  / (SELECT AVG(lossPercentage) FROM RegionLossData " +
                                 "WHERE m49Code = (SELECT m49Code FROM Region WHERE regionName = '" + countryregion_drop + "') " +
                                 "AND year = " + year_drop + ") AS sim_score " +
                                 "FROM RegionLossData AS rld " +
@@ -386,13 +386,13 @@ public class PageST3A implements Handler {
                             "100 - (ABS(COUNT(DISTINCT c.cpcCode) - (SELECT COUNT(DISTINCT c.cpcCode) FROM Commodity AS c " +
                             "JOIN CountryLossData AS cld ON c.cpcCode = cld.cpcCode " +
                             "WHERE cld.m49Code = (SELECT m49Code FROM Country WHERE countryName = '" + countryregion_drop + "') " +
-                            "AND cld.year = " + year_drop + ")) * 100.0 / (SELECT COUNT(DISTINCT c.cpcCode) FROM Commodity AS c " +
+                            "AND cld.year = " + year_drop + "))  / (SELECT COUNT(DISTINCT c.cpcCode) FROM Commodity AS c " +
                             "JOIN CountryLossData AS cld ON c.cpcCode = cld.cpcCode " +
                             "WHERE cld.m49Code = (SELECT m49Code FROM Country WHERE countryName = '" + countryregion_drop + "') " +
                             "AND cld.year = " + year_drop + ") + " +
                             "ABS(AVG(cld.lossPercentage) - (SELECT AVG(lossPercentage) FROM CountryLossData " +
                             "WHERE m49Code = (SELECT m49Code FROM Country WHERE countryName = '" + countryregion_drop + "') " +
-                            "AND year = " + year_drop + ")) * 100.0 / (SELECT AVG(lossPercentage) FROM CountryLossData " +
+                            "AND year = " + year_drop + "))  / (SELECT AVG(lossPercentage) FROM CountryLossData " +
                             "WHERE m49Code = (SELECT m49Code FROM Country WHERE countryName = '" + countryregion_drop + "') " +
                             "AND year = " + year_drop + ")) AS sim_score " +
                             "FROM Commodity AS c " +
@@ -416,7 +416,7 @@ public class PageST3A implements Handler {
                 if (similarity_drop.equals("Food products they have in common")){
                     String calculationForSim = (similaritybased_drop.equals("Absolute"))
                             ? "Absolute Value of (Number of Food Products in Selected Country/Region - Number of Food Products in Shown Country/Region)"
-                            : "Level of Overlap (Number of Common Food Products * 100 / Number of Food Products in Selected Country/Region)";
+                            : "Level of Overlap (Number of Common Food Products  / Number of Food Products in Selected Country/Region)";
                     details = "<tr>" +
                                     "<td>" + results.getString("countryName") + "</td>" +
                                     "<td>" + results.getString("common_food_group_count") + "</td>" +
@@ -426,7 +426,7 @@ public class PageST3A implements Handler {
                 else if (similarity_drop.equals("Overall percentage of food loss/waste")){
                     String calculationForSim = (similaritybased_drop.equals("Absolute"))
                             ? "Absolute Value of (Overall Loss Percentage in Selected Country/Region - Overall Loss Percentage in Shown Country/Region)"
-                            : "Level of Overlap (100 - (Absolute Value of (Overall Loss Percentage in Selected Country/Region - Overall Loss Percentage in Shown Country/Region) * 100 / Overall Loss Percentage in Selected Country/Region))";
+                            : "Level of Overlap (100 - (Absolute Value of (Overall Loss Percentage in Selected Country/Region - Overall Loss Percentage in Shown Country/Region) / Overall Loss Percentage in Selected Country/Region))";
                     details = "<tr>" +
                                     "<td>" + results.getString("countryName") + "</td>" +
                                     "<td>" + df.format(results.getDouble("OverallLossPercentage")) + "%</td>" +
@@ -437,7 +437,7 @@ public class PageST3A implements Handler {
                 else if (similarity_drop.equals("Both common food products and their loss/waste percentage (for countries only)")){
                     String calculationForSim = (similaritybased_drop.equals("Absolute"))
                             ? "Absolute Value of (Number of Food Products in Selected Country/Region - Number of Food Products in Shown Country) + Absolute Value of (Overall Loss Percentage in Selected Country/Region - Overall Loss Percentage in Shown Country)"
-                            : "Level of Overlap (100 - ((Absolute Value of (Number of Food Products in Selected Country/Region - Number of Food Products in Shown Country) * 100 / Number of Food Products in Selected Country/Region) + (Absolute Value of (Overall Loss Percentage in Selected Country/Region - Overall Loss Percentage in Shown Country) * 100 / Overall Loss Percentage in Selected Country/Region)))";
+                            : "Level of Overlap (100 - ((Absolute Value of (Number of Food Products in Selected Country/Region - Number of Food Products in Shown Country) / Number of Food Products in Selected Country/Region) + (Absolute Value of (Overall Loss Percentage in Selected Country/Region - Overall Loss Percentage in Shown Country) / Overall Loss Percentage in Selected Country/Region)))";
                     details = "<tr>" +
                                     "<td>" + results.getString("countryName") + "</td>" +
                                     "<td>" + results.getString("common_food_group_count") + "</td>" +
