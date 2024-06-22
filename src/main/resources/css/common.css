@@ -88,19 +88,24 @@ img.top-image {
   margin: 0;
 }
 
-.footer a {
-  margin: 5px 0;
+.footer h2 {
   color: #656d78;
-  justify-content: space-between;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 20px; /* Adjust the gap as needed */
+  flex-wrap: wrap;
+}
+
+.footer a {
+  color: #656d78;
   text-decoration: none;
 }
 
 .footer a:hover {
   color: rgb(15, 75, 241);
-}
-
-.footer h2 {
-  color: #656d78;
 }
 
  .mission {

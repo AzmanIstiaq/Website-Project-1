@@ -171,12 +171,14 @@ public class PageST2A implements Handler {
         // Footer
         html = html + """
             <div class='footer'>
+            <div class="footer-links">
                 <h2>Links to other pages</h2>
                 <a href ='/'>Homepage</a>
                 <a href='mission.html'>Our Mission</a>
                 <a href='page2B.html'>Food Group Yealy Comparison</a>
                 <a href='page3A.html'>Country Similarity</a>
                 <a href='page3B.html'>Food Group Similarity</a>
+                </div>
                 </div>
         """;
 
