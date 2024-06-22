@@ -176,8 +176,8 @@ public class PageST2B implements Handler {
         // Footer
         html = html + """
             <div class='footer'>
-            <div class="footer-links">
                 <h2>Links to other pages</h2>
+                <div class="footer-links">
                 <a href ='/'>Homepage</a>
                 <a href='mission.html'>Our Mission</a>
                 <a href='page2A.html'>Country Yearly Comparison</a>
