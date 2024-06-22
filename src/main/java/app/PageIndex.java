@@ -116,9 +116,9 @@ public class PageIndex implements Handler {
         html = html + """
             <div class='footer'>
                 <h2>Links to other pages</h2>
-                <a href ='mission.html'>Our Mission</a>
-                <a href='page2A.html'>Country Yealy Comparison</a>
-                <a href='page2B.html'>Food Group Yealy Comparison</a>
+                <a href='mission.html'>Our Mission</a>
+                <a href='page2A.html'>Country Yearly Comparison</a>
+                <a href='page2B.html'>Food Group Yearly Comparison</a>
                 <a href='page3A.html'>Country Similarity</a>
                 <a href='page3B.html'>Food Group Similarity</a>
             </div>

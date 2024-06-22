@@ -67,11 +67,11 @@ public class PageMission implements Handler {
         """;
 
         // Add header content block
-        html = html + """
-            <div class='header'>
-                <h1>Our Mission</h1>
-            </div>
-        """;
+        // html = html + """
+        //     <div class='header'>
+        //         <h1>Our Mission</h1>
+        //     </div>
+        // """;
       html = html + "<div class ='combined'>";
         // Add Div for page Content
         html = html + "<div class='mission'>";

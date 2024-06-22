@@ -71,11 +71,11 @@ public class PageST3B implements Handler {
         JDBCConnection jdbc = new JDBCConnection();
         ArrayList<String> commodities = jdbc.getCommodity();
         // Add header content block
-        html = html + """
-            <div class='header'>
-                <h1>Food Group Similarity</h1>
-            </div>
-        """;
+        // html = html + """
+        //     <div class='header'>
+        //         <h1>Food Group Similarity</h1>
+        //     </div>
+        // """;
 
         // Add Div for page Content
         html = html + "<div class='content'>";

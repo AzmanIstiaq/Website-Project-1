@@ -69,11 +69,11 @@ public class PageST2B implements Handler {
         """;
 
         // Add header content block
-        html = html + """
-            <div class='header'>
-                <h1>Food Group Yearly Comparison</h1>
-            </div>
-        """;
+        // html = html + """
+        //     <div class='header'>
+        //         <h1>Food Group Yearly Comparison</h1>
+        //     </div>
+        // """;
         JDBCConnection jdbc = new JDBCConnection();
         ArrayList<Integer> years = jdbc.getYear();
         ArrayList<String> group = jdbc.getFoodGroup();
