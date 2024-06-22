@@ -228,3 +228,35 @@ img.top-image {
   font-size: large;
   font-weight: 800;
 }
+
+.btn.btn-primary {
+  font-family: "Poppins", sans-serif;
+  font-weight: 600;
+  background-color: rgb(15, 75, 241);;
+  border: none;
+  color: rgb(255, 255, 255);
+  padding: 10px 20px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  margin: 4px 2px;
+  cursor: pointer;
+  border-radius: 25px;
+  width: 120px;
+}
+
+.btn.btn-primary:hover {
+  font-family: "Poppins", sans-serif;
+  font-weight: 600;
+  background-color: rgb(18, 67, 199);;
+  border: none;
+  color: rgb(255, 255, 255);
+  padding: 10px 20px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  margin: 4px 2px;
+  cursor: pointer;
+  border-radius: 25px;
+  width: 120px;
+}
