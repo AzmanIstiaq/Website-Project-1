@@ -102,10 +102,9 @@ public class PageMission implements Handler {
                 <li> Access any page through the elements on the Navigation bar </li>
                 <li> Then, select a parametre, using either dropdown lists or by typing the parametres
                 that you wish to enter </li>
-                <li> After hitting submit/enter, the data will be presented in front of you
+                <li> After clicking submit on the website or hitting enter on your keyboard, the data will be presented in front of you
                 to analyse and read </li>
-                <li> Please select a relevant search which matches the parametre type (such as
-                country for a country and etc) </li>
+                <li> Please select a relevant search which matches the parametre type (such as a number for the number of similar food groups) </li>
                 <li> For advanced features such as sorting, you
                 just need to rely on the arrow on the dropdown list to implement these features.</li>
                 <li> Make sure to enter and select all fields on the website, to be able to access the food
