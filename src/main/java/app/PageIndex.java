@@ -125,12 +125,12 @@ public class PageIndex implements Handler {
 
         
         html = html +"</div></div>";
-        html = html + "</div'>";
+        html = html + "</div></div>";
         // Footer
         html = html + """
             <div class='footer'>
-            <div class="footer-links">
                 <h2>Links to other pages</h2>
+                <div class="footer-links">
                 <a href='mission.html'>Our Mission</a>
                 <a href='page2A.html'>Country Yearly Comparison</a>
                 <a href='page2B.html'>Food Group Yearly Comparison</a>
