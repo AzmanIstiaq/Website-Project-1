@@ -741,6 +741,58 @@ public class JDBCConnection {
         return commodity;
     }
 
+    public ArrayList<String> getCommodityForMaxLoss() {
+        ArrayList<String> commodity = new ArrayList<String>();
+
+        Connection connection = null;
+
+        try {
+            // Connect to JDBC data base
+            connection = DriverManager.getConnection(JDBCConnection.DATABASE);
+
+            // Prepare a new SQL Query & Set a timeout
+            Statement statement = connection.createStatement();
+            statement.setQueryTimeout(30);
+
+            // The Query
+            String query = "SELECT cm.commodityName " +
+                                "FROM Commodity cm " +
+                                "JOIN FOODLOSSDATA fld ON cm.cpcCode = fld.cpcCode " +
+                                "WHERE fld.lossPercentage = (" +
+                                "SELECT MAX(lossPercentage) " +
+                                "FROM FOODLOSSDATA);";
+            System.out.println(query);
+
+            // Get Result
+            ResultSet results = statement.executeQuery(query);
+
+            // Process all of the results
+            while (results.next()) {
+                String commodity1 = results.getString("commodityName");
+                commodity.add(commodity1);
+            }
+
+            // Close the statement because we are done with it
+            statement.close();
+        } catch (SQLException e) {
+            // If there is an error, lets just pring the error
+            System.err.println(e.getMessage());
+        } finally {
+            // Safety code to cleanup
+            try {
+                if (connection != null) {
+                    connection.close();
+                }
+            } catch (SQLException e) {
+                // connection close failed.
+                System.err.println(e.getMessage());
+            }
+        }
+
+
+        return commodity;
+    }
+
     public static ArrayList<String> getRecords(String commodity, String sim) {
         ArrayList<String> record = new ArrayList<String>();
 

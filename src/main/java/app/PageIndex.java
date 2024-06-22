@@ -79,7 +79,11 @@ public class PageIndex implements Handler {
         html = html + "<div class='content'>";
         
         JDBCConnection jdbc = new JDBCConnection();
-        
+        ArrayList<Integer> minYear = jdbc.getMinYear();
+        ArrayList<Integer> maxYear = jdbc.getMaxYear();
+        ArrayList<Integer> maxFoodLoss = jdbc.getMaxFoodLoss();
+        ArrayList<Integer> maxFoodLossYear = jdbc.getMaxFoodLossYear();
+        ArrayList<String> commodityForMaxLoss = jdbc.getCommodityForMaxLoss();
 
         // Add HTML for the page content
         html = html + """
@@ -87,27 +91,33 @@ public class PageIndex implements Handler {
                 <div id='foodlosspicturediv'> <img id='foodlosspicture' src='rotten_food_picture.png'> </div>
                 <div id='mainpagecontentdiv'>Data of food loss from year""";
         
-        ArrayList<Integer> minYear = jdbc.getMinYear();
             for (Integer year : minYear) {
                  html = html + " " + year;
             }
                 
         html = html + " to ";
-        
-        ArrayList<Integer> maxYear = jdbc.getMaxYear();
-                for (Integer year : maxYear) {
-                    html = html + year + ".";
-                }
+            for (Integer year : maxYear) {
+                html = html + year + ".";
+            }
 
         html = html + " Year ";
-        ArrayList<Integer> maxFoodLossYear = jdbc.getMaxFoodLossYear();
             for (Integer year : maxFoodLossYear) {
                 html = html + year + " has the maximum percentage of food loss of ";
             }
-        ArrayList<Integer> maxFoodLoss = jdbc.getMaxFoodLoss();
             for (Integer loss : maxFoodLoss) {
-                html = html + loss + "%.";
+                html = html + loss + "% ";
             } 
+
+        html = html + "for the commodities ";
+            for (int i = 0; i < commodityForMaxLoss.size(); ++i) {
+                if (i == (commodityForMaxLoss.size()-1)) {
+                    html = html + commodityForMaxLoss.get(i) + ".";
+                }
+                else {
+                    html = html + commodityForMaxLoss.get(i) + ",";
+                }
+            }
+
 
 
         
