@@ -108,13 +108,14 @@ public class PageIndex implements Handler {
                 html = html + loss + "% ";
             } 
 
-        html = html + "for the commodities ";
+        html = html + "for the commodities: ";
             for (int i = 0; i < commodityForMaxLoss.size(); ++i) {
                 if (i == (commodityForMaxLoss.size()-1)) {
-                    html = html + commodityForMaxLoss.get(i) + ".";
+                    html = html + "'" +
+                            commodityForMaxLoss.get(i) + "'.";
                 }
                 else {
-                    html = html + commodityForMaxLoss.get(i) + ",";
+                    html = html + "'" + commodityForMaxLoss.get(i) + "', ";
                 }
             }
 
