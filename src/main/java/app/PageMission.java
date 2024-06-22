@@ -116,7 +116,7 @@ public class PageMission implements Handler {
                 """;
 
                 html = html + "<div class= 'apple'>" +
-                "<div class = 'image'> <img class = 'apple' src = apple.PNG width = '550' height = '275'> </div>" +
+                "<div class = 'image'> <img class = 'apple' src = apple.PNG width = '550' height = '260'> </div>" +
             "</div>";
             html = html + "</div>";
 
@@ -126,7 +126,7 @@ public class PageMission implements Handler {
         
 
         ArrayList<Personas> personas123 = jdbc.getPersonas();
-        html = html + "<h2 class = 'pheader'> Personas </h2>";    
+        html = html + "<br></br><h2 class = 'pheader'> Personas </h2>";    
         html = html + "<div class='personasbox'>";
              
 

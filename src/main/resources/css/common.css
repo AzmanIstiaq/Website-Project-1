@@ -8,7 +8,7 @@ body {
   font-family: "Poppins", sans-serif;
   font-weight: 500;
   margin: 0;
-  background: white;
+  background:  white;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -116,12 +116,13 @@ img.top-image {
  
  .worldmap {
   flex: 60%;
-  /* padding: 40px;  */
+  padding: 40px; 
   color: black;
   justify-content: center;
   text-align: center;
-  margin-top: 60px;
-  /* background-color: rgb(224, 212, 212); */
+  margin-top: 90px;
+  background-color: rgb(230, 221, 221); 
+  box-shadow: rgb(38, 57, 77) 0px 20px 30px -10px;
  }
 
  .combined {
@@ -137,17 +138,21 @@ img.top-image {
 
  .apple {
   flex: 60%;
-  /* padding: 40px;  */
+  padding: 0px; 
   color: black;
   justify-content: center;
   text-align: center;
-  margin-top: 40px;
+  margin-top: 90px;
+  
+  background-color: rgb(224, 212, 212); 
+   box-shadow: rgb(38, 57, 77) 0px 20px 30px -10px;
   /* background-color: rgb(224, 212, 212); */
  }
 
  .combined1 {
   display: flex;
   flex-wrap: wrap;
+  padding: 5px; 
  }
 
  table {
@@ -222,10 +227,13 @@ th {
 #mainpagecontentdiv {
   font-size: x-large;
   font-weight: 600;
-  padding: 20px;
+  padding: 40px;
   width: 50%;
   display: grid;
   place-items: center;
+  /* background-color: rgb(224, 212, 212);
+  box-shadow: rgb(38, 57, 77) 0px 20px 30px -10px; */
+  
 }
 
 /* DESIGN FOR THE MISSION PAGE HAS ELEMENTS FROM W3SCHOOLS: W3Schools (2019). How To Make a Website. [online] W3schools.com. Available at: https://www.w3schools.com/howto/howto_make_a_website.asp. */

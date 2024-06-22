@@ -217,7 +217,7 @@ public class PageST2A implements Handler {
             if (preference.contains("Cause")) {
                 html += "<th>Cause</th>";
             }
-            html += "<th>Money Wasted</th>";
+            html += "<th>Money Difference</th>";
     
             html += "</tr>";
     
