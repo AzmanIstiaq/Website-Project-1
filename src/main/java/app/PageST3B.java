@@ -49,6 +49,7 @@ public class PageST3B implements Handler {
 
         // Add the body
         html = html + "<body>";
+        html = html + "<div class='container'>";
 
         // Add the topnav
         // This uses a Java v15+ Text Block
@@ -139,6 +140,7 @@ public class PageST3B implements Handler {
         else {
             html = html + "<h3>Please fill in all fields</h3>";
         }
+        html = html + "</div>";
 
 
         // Footer

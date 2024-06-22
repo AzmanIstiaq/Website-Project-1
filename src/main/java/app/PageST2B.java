@@ -49,6 +49,7 @@ public class PageST2B implements Handler {
 
         // Add the body
         html = html + "<body>";
+        html = html + "<div class='container'>";
 
         // Add the topnav
         // This uses a Java v15+ Text Block
@@ -169,6 +170,7 @@ public class PageST2B implements Handler {
 
         // Close Content div
         html = html + "</div></div>";
+        html = html + "</div'>";
 
 
         // Footer

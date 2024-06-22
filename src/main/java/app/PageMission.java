@@ -46,6 +46,7 @@ public class PageMission implements Handler {
 
         // Add the body
         html = html + "<body>";
+        html = html + "<div class='container'>";
 
         // Add the topnav
         // This uses a Java v15+ Text Block
@@ -166,6 +167,7 @@ public class PageMission implements Handler {
         html = html + "</p>";
         // html = html + "</div>";
         // Footer
+        html = html + "</div>";
         html = html + "</div>";
         html = html + """
             <div class='footer'>

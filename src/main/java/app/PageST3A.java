@@ -46,6 +46,7 @@ public class PageST3A implements Handler {
 
         // Add the body
         html = html + "<body>";
+        html = html + "<div class='container'>";
 
         // Add the topnav
         html = html + """
@@ -162,6 +163,7 @@ public class PageST3A implements Handler {
 
         // Close Content div
         html = html + "</div></div>";
+        html = html + "</div>";
 
         // Footer
         html = html + """

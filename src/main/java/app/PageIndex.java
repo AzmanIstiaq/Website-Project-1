@@ -31,6 +31,7 @@ public class PageIndex implements Handler {
     public void handle(Context context) throws Exception {
         // Create a simple HTML webpage in a String
         String html = "<html>";
+        
 
         // Add some Header information
         html = html + "<head <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\r\n" + //
@@ -46,6 +47,7 @@ public class PageIndex implements Handler {
 
         // Add the body
         html = html + "<body>";
+        html = html + "<div class='container'>";
 
         // Add the topnav
         // This uses a Java v15+ Text Block
@@ -123,6 +125,7 @@ public class PageIndex implements Handler {
 
         
         html = html +"</div></div>";
+        html = html + "</div'>";
         // Footer
         html = html + """
             <div class='footer'>
@@ -134,6 +137,7 @@ public class PageIndex implements Handler {
                 <a href='page3B.html'>Food Group Similarity</a>
             </div>
         """;
+        
 
         // Finish the HTML webpage
         html = html + "</body>" + "</html>";

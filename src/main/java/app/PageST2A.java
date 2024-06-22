@@ -51,6 +51,7 @@ public class PageST2A implements Handler {
 
         // Add the body
         html = html + "<body>";
+        html = html + "<div class='container'>";
 
         // Add the topnav
         // This uses a Java v15+ Text Block
@@ -166,6 +167,7 @@ public class PageST2A implements Handler {
 
         // Close Content div
         html = html + "</div></div>";
+        html = html + "</div>";
         // Footer
         html = html + """
             <div class='footer'>
@@ -180,6 +182,7 @@ public class PageST2A implements Handler {
 
         // Finish the HTML webpage
         html = html + "</body>" + "</html>";
+        
         
 
         // DO NOT MODIFY THIS

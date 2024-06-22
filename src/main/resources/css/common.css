@@ -1,17 +1,25 @@
 /* External CSS style file */
 
 * {
-   box-sizing: border-box;
+  box-sizing: border-box;
 }
 
-
 body {
-   font-family: "Poppins", sans-serif;
-   font-weight: 500;
-   padding: 10px;
-   background: white;
-   display: flex;
-   flex-direction: column;
+  font-family: "Poppins", sans-serif;
+  font-weight: 500;
+  margin: 0;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 10px;
+  margin: 10px;
 }
 
 /* Header (div) formatting */
@@ -70,29 +78,28 @@ img.top-image {
  
  /* Style the footer */
 
-.footer {
+ .footer {
   background-color: #1a1d20;
   color: #656d78;
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  padding: 20px;
+  padding: 20px 0;
   box-sizing: border-box;
-  margin-top: auto;
+  text-align: center;
+  margin: 0;
 }
 
-
- .footer a {
-   margin: 5px 0;
-   color: #656d78;
- }
- .footer a:hover {
+.footer a {
   margin: 5px 0;
+  color: #656d78;
+}
+
+.footer a:hover {
   color: rgb(15, 75, 241);
 }
- .footer h2 {
-   color: #656d78;
- }
+
+.footer h2 {
+  color: #656d78;
+}
 
  .mission {
   flex: 40%;
