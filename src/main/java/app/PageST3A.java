@@ -133,7 +133,10 @@ public class PageST3A implements Handler {
         html = html + "      <input class='form-control' id='number_textbox' name='number_textbox'>";
         html = html + "   </div>";
 
+        html = html + "<div class='button-container'>";
         html = html + "   <button type='submit' class='btn btn-primary'>Submit</button>";
+        html = html + "</div>";
+
         html = html + "</form>";
 
         String year_drop = context.formParam("year_drop");
@@ -158,7 +161,7 @@ public class PageST3A implements Handler {
         }
 
         // Close Content div
-        html = html + "</div>";
+        html = html + "</div></div>";
 
         // Footer
         html = html + """
@@ -169,7 +172,7 @@ public class PageST3A implements Handler {
                 <a href='page2A.html'>Country Yearly Comparison</a>
                 <a href='page2B.html'>Food Group Yearly Comparison</a>
                 <a href='page3B.html'>Food Group Similarity</a>
-            </div>
+                </div>
         """;
 
         // Finish the HTML webpage

@@ -110,7 +110,9 @@ public class PageST3B implements Handler {
         html = html + "      <input class='form-control' id='number_textbox' name='number_textbox'>";
         html = html + "   </div>";
 
+        html = html + "<div class='button-container'>";
         html = html + "   <button type='submit' class='btn btn-primary'>Submit</button>";
+        html = html + "</div>";
 
         html = html + "</form>";
 

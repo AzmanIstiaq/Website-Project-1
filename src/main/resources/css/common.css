@@ -3,14 +3,7 @@
 * {
    box-sizing: border-box;
 }
-/* body, html {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-  font-family: "Poppins", sans-serif;
-  font-weight: 500;
-} */
+
 
 body {
    font-family: "Poppins", sans-serif;
@@ -76,21 +69,10 @@ img.top-image {
  
  
  /* Style the footer */
- 
- /* body, html {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  font-family: "Poppins", sans-serif;
-  font-weight: 500;
-} */
 
 .footer {
-  background-color: grey;
-  color: white;
+  background-color: #1a1d20;
+  color: #656d78;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -102,10 +84,14 @@ img.top-image {
 
  .footer a {
    margin: 5px 0;
-   color: white;
+   color: #656d78;
  }
+ .footer a:hover {
+  margin: 5px 0;
+  color: rgb(15, 75, 241);
+}
  .footer h2 {
-   color: white;
+   color: #656d78;
  }
 
  .mission {
@@ -259,4 +245,9 @@ img.top-image {
   cursor: pointer;
   border-radius: 25px;
   width: 120px;
+}
+
+
+.button-container {
+  text-align: center;
 }

@@ -166,6 +166,7 @@ public class PageMission implements Handler {
         html = html + "</p>";
         // html = html + "</div>";
         // Footer
+        html = html + "</div>";
         html = html + """
             <div class='footer'>
                 <h2>Links to other pages</h2>
@@ -174,7 +175,7 @@ public class PageMission implements Handler {
                 <a href='page2B.html'>Food Group Yealy Comparison</a>
                 <a href='page3A.html'>Country Similarity</a>
                 <a href='page3B.html'>Food Group Similarity</a>
-            </div>
+                </div>
         """;
         
 

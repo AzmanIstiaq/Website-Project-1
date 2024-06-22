@@ -139,8 +139,9 @@ public class PageST2A implements Handler {
             html = html + "</select>"; 
         
         html = html + "   </div>";
-
+        html = html + "<div class='button-container'>";
         html = html + "   <button type='submit' class='btn btn-primary'>Submit</button>";
+        html = html + "</div>";
 
         html = html + "</form>";
 
@@ -164,9 +165,7 @@ public class PageST2A implements Handler {
          }
 
         // Close Content div
-        html = html + "</div>";
-
-
+        html = html + "</div></div>";
         // Footer
         html = html + """
             <div class='footer'>
@@ -176,7 +175,7 @@ public class PageST2A implements Handler {
                 <a href='page2B.html'>Food Group Yealy Comparison</a>
                 <a href='page3A.html'>Country Similarity</a>
                 <a href='page3B.html'>Food Group Similarity</a>
-            </div>
+                </div>
         """;
 
         // Finish the HTML webpage
