@@ -147,6 +147,10 @@ img.top-image {
   border : 1px solid black;
  }
 
+ tr:nth-child(even) {
+  background-color: #206eff;
+}
+
  .personasbox {
   /* display: flex; */
   flex-wrap: wrap;
@@ -172,20 +176,6 @@ img.top-image {
   text-align: center;
   margin-bottom: 10px;
  }
- /* #foodlosspicture {
-  max-width: 60%;
-  max-height: 60%;
-  display: inline-block;
-  
- }
-
- #foodlosspicturediv {
-  width: 50%;
-  padding: 10px;
-  margin: 10px;
-  align-content: center;
-  align-self: center;
- } */
 
  #foodlosspicture {
   max-width: 80%;
