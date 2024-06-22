@@ -73,7 +73,7 @@ public class PageST3A implements Handler {
 
         // Add Div for page Content
         html = html + "<div class='content'>";
-        html = html + "<h2>Similarity for food Countries/Regions</h2>";
+        html = html + "<h2>Similarity for Countries/Regions</h2>";
         html = html + "<form action='/page3A.html' method='post'>";
 
         JDBCConnection jdbc = new JDBCConnection();

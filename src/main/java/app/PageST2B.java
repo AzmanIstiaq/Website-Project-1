@@ -81,7 +81,7 @@ public class PageST2B implements Handler {
 
         // Add Div for page Content
         html = html + "<div class='content'>";
-        html = html + "<h2>Comparison by Year</h2>";
+        html = html + "<h2>Yearly Comparison by Food Groups</h2>";
         html = html + "<form action='/page2B.html' method='post'>";
 
 

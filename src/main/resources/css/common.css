@@ -22,7 +22,7 @@ body {
   margin: 10px;
 }
 
-/* Header (div) formatting */
+
 .header {
    font-family: "Poppins", sans-serif;
    font-weight: 500;
@@ -37,7 +37,7 @@ body {
 }
 
 
-/* Make the logo have a rounded edge */
+
 img.top-image {
    vertical-align: middle;
 }
@@ -46,7 +46,7 @@ img.top-image {
 /* Style the top navigation bar */
 .topnav {
   display: flex;
-  justify-content: space-between; /* Ensures space between the logo and menu */
+  justify-content: space-between; 
   align-items: center;
   width: 100%;
 }
@@ -57,7 +57,7 @@ img.top-image {
 }
 
 .navMenu {
-  display: flex; 
+  display: flex;
 }
 
 .topnav .navMenu a {
@@ -76,7 +76,7 @@ img.top-image {
 }
  
  
- /* Style the footer */
+ 
 
  .footer {
   background-color: #1a1d20;
@@ -88,27 +88,24 @@ img.top-image {
   margin: 0;
 }
 
+.footer h2 {
+  color: #656d78;
+}
+
 .footer-links {
   display: flex;
-  justify-content: space-evenly;
+  justify-content: center;
+  gap: 20px; 
   flex-wrap: wrap;
-  width: 80%; 
-  margin: 0 auto;
 }
 
 .footer a {
-  margin: 5px 0;
   color: #656d78;
-  justify-content: space-between;
   text-decoration: none;
 }
 
 .footer a:hover {
   color: rgb(15, 75, 241);
-}
-
-.footer h2 {
-  color: #656d78;
 }
 
  .mission {
@@ -119,10 +116,12 @@ img.top-image {
  
  .worldmap {
   flex: 60%;
+  /* padding: 40px;  */
   color: black;
   justify-content: center;
   text-align: center;
   margin-top: 60px;
+  /* background-color: rgb(224, 212, 212); */
  }
 
  .combined {
@@ -138,10 +137,12 @@ img.top-image {
 
  .apple {
   flex: 60%;
+  /* padding: 40px;  */
   color: black;
   justify-content: center;
   text-align: center;
   margin-top: 40px;
+  /* background-color: rgb(224, 212, 212); */
  }
 
  .combined1 {
@@ -171,7 +172,7 @@ th {
 }
 
  .personasbox {
-  display: flex;
+  /* display: flex; */
   flex-wrap: wrap;
   justify-content: center;
   text-align: center;
@@ -251,22 +252,105 @@ th {
 }
 
 .btn.btn-primary:hover {
-  background-color: rgb(18, 67, 199);;
+  background-color: rgb(18, 67, 199);
 }
 
 
 .button-container {
   text-align: center;
+  margin-top: 15px;
+  flex: 100%;
+  
+}
+
+.button-container button {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 5px;
+}
+
+.button-container button:hover {
+  background-color: rgb(18, 67, 199);
+}
+
+form {
+
+
+  max-width: 85%;
+  padding: 15px;
+  border-radius: 6px;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: auto;
+  display: flex;
+  flex-direction: row;
+  
 }
 
 .form-group {
-  
+  flex: 1 1 10%;
+
+
+
+  margin-bottom: 14px;
+
+}
+
+.container h3 {
+  text-align: center;
 }
 
 .content h2 {
   text-align: center;
 }
 
-.content h3 {
-  text-align: center;
+.form-group label {
+  display: block;
+  margin-bottom: 4px;
+
 }
+
+.form-group select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid;
+  border-radius: 5px;
+  border-collapse: collapse;
+  background-color: white;
+  color: black;
+  /* scrollbar-width: thin; */
+  /* scrollbar-color: transparent transparent; */
+  /*box-shadow: rgb(38, 57, 77) 0px 20px 30px -10px; */
+}
+
+.form-group select:hover {
+  border-color: blue;
+}
+
+.form-group select:focus {
+  box-shadow: rgb(38, 57, 77) 0px 20px 30px -10px;
+  border-color: rgb(18, 67, 199);
+  outline: none;
+}
+
+
+
+.form-group:last-child {
+margin-right: 0;
+}
+
+.form-group select option {
+  padding: 7px;
+  font-size: 14px;
+}
+
+.form-group select option:checked {
+  background-color: blue;
+  color: white;
+}
+
+.form-group select option:hover{
+  background-color: blue;
+  color: white;
+}
+

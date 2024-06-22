@@ -80,7 +80,7 @@ public class PageST3B implements Handler {
 
         // Add Div for page Content
         html = html + "<div class='content'>";
-        html = html + "<h2>Similarity for food groups/commodities</h2>";
+        html = html + "<h2>Similarity for Food Groups/Commodities</h2>";
         html = html + "<form action='/page3B.html' method='post'>";
 
         // Add HTML for the page content
