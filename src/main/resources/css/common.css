@@ -144,11 +144,11 @@ img.top-image {
 
  .apple {
   flex: 60%;
-  padding: 0px; 
+  /* padding-bottom: 10px;  */
   color: black;
   justify-content: center;
   text-align: center;
-  margin-top: 90px;
+  margin-top: 95px;
   /* w3schools as a reference: https://www.w3schools.com/css/default.asp */
   background-color: rgb(224, 212, 212); 
    box-shadow: rgb(38, 57, 77) 0px 20px 30px -10px;
@@ -332,9 +332,18 @@ form {
   text-align: center;
 }
 
-.content h2 {
+h2 {
   text-align: center;
 }
+
+.steps h2 {
+  text-align: left;
+}
+
+.mission h2 {
+  text-align: left;
+}
+
 
 .form-group label {
   display: block;

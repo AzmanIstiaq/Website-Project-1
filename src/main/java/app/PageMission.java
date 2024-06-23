@@ -97,7 +97,7 @@ public class PageMission implements Handler {
 
             html = html + "<div class ='combined1'>";
 
-        html = html + "<div class = 'steps'><h2> Steps on how to use the website </h2>";
+        html = html + "<div class = 'steps'><h2> Steps/tips on how to use the website </h2>";
         html = html + """
                 <ol>
                 <li> Access any page through the elements on the Navigation bar </li>
@@ -112,6 +112,11 @@ public class PageMission implements Handler {
                 loss data, otherwise error messages will come.</li>
                 <li> The data will be presented in tables, where each choice that you enter, will be clearly visible 
                 unless the data is not available.
+                <li> The Loss Percentage difference column on the Food Group and Country Yearly comparison pages
+                demonstrates the amount of food loss in percentage that has been wasted between the start year you've
+                selected and the end year. </li>
+                <li> The Money Difference column on the Food Group and Country Yearly comparison pages highlights the
+                amount of money that was wasted between your chosen start year and end year. </li>
                 </ol></div>
                 """;
 
