@@ -91,7 +91,7 @@ public class PageST2A implements Handler {
         html = html + "   <div class='form-group'>";
         html = html + "      <label for='startyear_drop'>Select the start year:</label>";
         html = html + "      <select id='startyear_drop' name='startyear_drop'>";
-        html = html + "<option value=\"\" selected disabled hidden>--Select--</option>";
+        html = html + "<option value= selected disabled hidden>--Select--</option>";
         
         for (int year : years) {
             html = html + " <option>" + year + "</option>";
@@ -102,7 +102,7 @@ public class PageST2A implements Handler {
         html = html + "   <div class='form-group'>";
         html = html + "      <label for='endyear_drop'>Select the end year:</label>";
         html = html + "      <select id='endyear_drop' name='endyear_drop'>";
-        html = html + "<option value=\"\" selected disabled hidden>--Select--</option>";
+        html = html + "<option value= selected disabled hidden>--Select--</option>";
         
         for (int year : years) {
             html = html + " <option>" + year + "</option>";
@@ -134,7 +134,7 @@ public class PageST2A implements Handler {
         html = html + "   <div class='form-group'>";
         html = html + "      <label for='order_drop'>Select the order:</label>";
         html = html + "      <select id='order_drop' name='order_drop'>";
-        html = html + "<option value=\"\" selected disabled hidden>--Select--</option>";
+        html = html + "<option value= selected disabled hidden>--Select--</option>";
             html = html + " <option>" + "Ascending" + "</option>";
             html = html + " <option>" + "Descending" + "</option>";
             html = html + "</select>"; 
@@ -343,6 +343,8 @@ public class PageST2A implements Handler {
                         diff.add(details);
                     }
                 }
+
+                // W3SCHOOLS TALK ABOUT THIS: https://www.w3schools.com/sql/ (FOR ALL THE QUERIES)
 
 
         

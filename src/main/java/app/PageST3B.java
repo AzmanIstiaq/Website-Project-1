@@ -87,7 +87,7 @@ public class PageST3B implements Handler {
         html = html + "   <div class='form-group'>";
         html = html + "      <label for='commodity_drop'>Food product:</label>";
         html = html + "      <select id='commodity_drop' name='commodity_drop'>";
-        html = html + "<option value=\"\" selected disabled hidden>--Select--</option>";
+        html = html + "<option value= selected disabled hidden>--Select--</option>";
                 
         for (String commodity : commodities) {
             html = html + " <option>" + commodity + "</option>";
@@ -98,7 +98,7 @@ public class PageST3B implements Handler {
         html = html + "   <div class='form-group'>";
         html = html + "      <label for='similarity_drop'>Similarity by:</label>";
         html = html + "      <select id='similarity_drop' name='similarity_drop'>";
-        html = html + "<option value=\"\" selected disabled hidden>--Select--</option>";
+        html = html + "<option value= selected disabled hidden>--Select--</option>";
 
             html = html + " <option>" + "The ratio of food loss to food waste" + "</option>";
             html = html + " <option>" + "The highest percentage of food loss/waste product" + "</option>";
@@ -405,6 +405,7 @@ public class PageST3B implements Handler {
 
 
 // THE IF ELSE FOR SQL WAS SEEN ON W3SCHOOLS WEBSITE: www.w3schools.com. (n.d.). SQL CASE Statement. [online] Available at: https://www.w3schools.com/sql/sql_case.asp.
+/// W3SCHOOLS TALK ABOUT THIS: https://www.w3schools.com/sql/ (FOR ALL THE QUERIES)
 
             // Get Result
             ResultSet results = statement.executeQuery(query);

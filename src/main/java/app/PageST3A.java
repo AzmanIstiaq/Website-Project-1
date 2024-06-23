@@ -85,7 +85,7 @@ public class PageST3A implements Handler {
         html = html + "   <div class='form-group'>";
         html = html + "      <label for='year_drop'>Select the year:</label>";
         html = html + "      <select id='year_drop' name='year_drop'>";
-        html = html + "<option value=\"\" selected disabled hidden>--Select--</option>";
+        html = html + "<option value= selected disabled hidden>--Select--</option>";
         
         for (int year : years) {
             html = html + " <option>" + year + "</option>";
@@ -96,7 +96,7 @@ public class PageST3A implements Handler {
         html = html + "   <div class='form-group'>";
         html = html + "      <label for='countryregion_drop'>Select Country/Region:</label>";
         html = html + "      <select id='countryregion_drop' name='countryregion_drop'>";
-        html = html + "<option value=\"\" selected disabled hidden>--Select--</option>";
+        html = html + "<option value= selected disabled hidden>--Select--</option>";
         html = html + "<optgroup label='Countries'>";
         for (String countryName : countries) {
             html = html + " <option>" + countryName + "</option>";
@@ -113,7 +113,7 @@ public class PageST3A implements Handler {
         html = html + "   <div class='form-group'>";
         html = html + "      <label for='similarity_drop'>Similarity by:</label>";
         html = html + "      <select id='similarity_drop' name='similarity_drop'>";
-        html = html + "<option value=\"\" selected disabled hidden>--Select--</option>";
+        html = html + "<option value= selected disabled hidden>--Select--</option>";
         html = html + " <option>Food products they have in common</option>";
         html = html + " <option>Overall percentage of food loss/waste</option>";
         html = html + " <option>Both common food products and their loss/waste percentage (for countries only)</option>";
@@ -123,7 +123,7 @@ public class PageST3A implements Handler {
         html = html + "   <div class='form-group'>";
         html = html + "      <label for='similaritybased_drop'>Similarity based on:</label>";
         html = html + "      <select id='similaritybased_drop' name='similaritybased_drop'>";
-        html = html + "<option value=\"\" selected disabled hidden>--Select--</option>";
+        html = html + "<option value= selected disabled hidden>--Select--</option>";
         html = html + " <option>Absolute</option>";
         html = html + " <option>Level of Overlap</option>";
         html = html + "</select>"; 
@@ -412,6 +412,8 @@ public class PageST3A implements Handler {
                             "LIMIT " + number_text;
                 }
             }
+
+            // W3SCHOOLS TALK ABOUT THIS: https://www.w3schools.com/sql/ (FOR ALL THE QUERIES)
 
             // Execute the query
             ResultSet results = statement.executeQuery(query);
