@@ -167,7 +167,7 @@ public class JDBCConnection {
                 other.addNeed(needs);
                 other.addGoal(goals);
 
-
+            // ADD SEEN ON W3SCHOOLS, THEY ARE A REFERENCE
 
                 // Add the Country object to the array
                 personas.add(other);

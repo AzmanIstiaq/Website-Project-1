@@ -165,6 +165,9 @@ public class PageMission implements Handler {
         
         html = html + "</div>";
 
+        // https://www.w3schools.com/java/java_for_loop.asp, THIS WAS FOR THE FOR LOOP REFRESHER 
+        // 
+
         ArrayList<Student> student1234 = jdbc.getStudent();
         html = html + "<br><p><b>Authors</b>:<br> ";
         for (Student student: student1234) {
